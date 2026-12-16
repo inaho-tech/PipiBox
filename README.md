@@ -1,52 +1,95 @@
-# PixBox
+<p align="center">
+  <img src="assets/pixbox-icon.svg" width="88" alt="PixBox app icon">
+</p>
+<h1 align="center">PixBox</h1>
+<p align="center">
+  <strong>Follow the creators you support and keep track of what you read.</strong><br>
+  An unofficial Android client for reading and organizing pixivFANBOX posts.
+</p>
+<p align="center"><a href="README.ja.md">日本語</a> · English</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&amp;logoColor=white" alt="Android 8.0+">
+  <img src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&amp;logoColor=white" alt="Kotlin and Compose">
+  <img src="https://img.shields.io/badge/Library-On--device-FF9F0A" alt="On-device library">
+  <img src="https://img.shields.io/badge/License-Apache--2.0-202124" alt="Apache License 2.0">
+</p>
+<p align="center">
+  <a href="https://github.com/inaho-tech/pixbox/releases"><img src="https://img.shields.io/badge/Get_it_on-GitHub_Releases-24292f?style=for-the-badge&amp;logo=github" alt="Get it on GitHub Releases"></a>
+</p>
 
-pixivFANBOXの投稿を読み、気になる作品を端末で整理できる非公式Androidクライアントです。
+## About PixBox
 
-[ダウンロード](https://github.com/inaho-tech/pixbox/releases/latest) · [リリース一覧](https://github.com/inaho-tech/pixbox/releases) · [不具合報告](https://github.com/inaho-tech/pixbox/issues)
+PixBox brings creator discovery, post reading, and an on-device library together in one Android app. Guests can read public posts. Sign in through the official pixivFANBOX login page to read posts available to your account and use account features.
 
-## PixBoxについて
+## Privacy by design
 
-- **読む** — 新着・支援中・お気に入りをホームで切り替え、クリエイターや投稿を探せます。画像は全画面で表示でき、本文内検索にも対応しています。
-- **整理する** — 「あとで読む」、コレクション、閲覧履歴を端末に保存します。閲覧可能な投稿はPDFや画像ZIPとして保存できます。
-- **見た目を変える** — ライト、ダーク、ブラック、壁紙配色、5色のアクセントカラーを選べます。対応端末ではガラス風ナビゲーションを使えます。
-- **ログインする** — ゲストで公開投稿を読めます。支援中の投稿やアカウント機能は、pixivFANBOXの公式ログイン画面からログインすると使えます。
+- The reading library and browsing history stay on the device and are separated by account.
+- pixivFANBOX handles sign-in. Stored session information is encrypted with a key managed by Android Keystore.
+- A six-digit PIN can lock PixBox at startup or when you return to the app.
 
-## インストールと更新
+PixBox connects to pixivFANBOX, the media and embedded services shown in posts, and GitHub Releases for app updates. Update checks do not send FANBOX credentials to GitHub.
 
-Android 8.0（API 26）以降に対応しています。[GitHub Releases](https://github.com/inaho-tech/pixbox/releases)で公開されている署名済みAPKをインストールしてください。
+## Features
 
-PixBoxは起動時にGitHub Releasesの更新を確認します。**設定 → アップデート**で変更内容を読んで、APKをダウンロードできます。インストールはAndroidの確認画面で確定します。初回は端末の設定で、PixBoxからのインストールを許可する必要があります。
+### Home and discovery
 
-## データの扱い
+- Swipe between the latest feed, supported creators' posts, and favorite creators.
+- Search by creator name or ID, or open a FANBOX URL.
 
-ライブラリと履歴は端末内で管理し、ゲストとFANBOXアカウントごとに分けています。FANBOXのログイン画面はpixivの公式ページを使い、保存したセッション情報はAndroid Keystoreで管理した鍵で暗号化します。アプリの起動や復帰にPINを設定できます。
+### Reading and in-app browser
 
-PixBoxは、閲覧に必要なpixivFANBOXや埋め込み元サイトと、更新に必要なGitHubへ通信します。更新確認にFANBOXのログイン情報は使いません。
+- Read posts, search their text, follow preview cards, and view images full screen.
+- Open FANBOX support plans, newsletters, and help in the app.
 
-## ビルド
+### Library and exports
 
-AGP 9.5.3に対応するAndroid Studio、JDK 21、Android SDK 37.2を用意してください。
+- Save posts to Read Later or collections, and resume interrupted reading.
+- Export eligible posts as a PDF or save their images as a PDF or ZIP.
 
-```powershell
+### Settings and interaction
+
+- Choose a theme, wallpaper colors, or one of five accent colors.
+- Hide Android's status and navigation bars with Focus mode. Swipe from a screen edge to reveal them temporarily.
+- Check and download updates from GitHub Releases.
+
+## Project structure
+
+~~~text
+.
+├── app/          Android app (Kotlin / Jetpack Compose)
+├── assets/       README assets
+├── fanbox-api/   FANBOX requests and response parsing
+└── gradle/       Gradle configuration and wrapper
+~~~
+
+## Build
+
+Requirements:
+
+- Android Studio compatible with AGP 9.5.3
+- JDK 21
+- Android SDK 37.2
+
+~~~powershell
 .\gradlew.bat :fanbox-api:test :app:testDebugUnitTest :app:assembleRelease
-```
+~~~
 
-macOSやLinuxでは `./gradlew` を使います。未署名のAPKは `app/build/outputs/apk/release/app-release-unsigned.apk` に出力されます。
+Use `./gradlew` on macOS or Linux. The unsigned APK is generated at `app/build/outputs/apk/release/app-release-unsigned.apk`.
 
-### リリースの準備
+## Updates
 
-1. `versionName` と `versionCode` を更新し、配布先と同じ署名鍵でリリースAPKに署名します。
-2. GitHub Releasesで `vX.Y.Z` のタグを使い、署名したAPKを `PixBox-X.Y.Z.apk` として添付します。
-3. 公開した安定版リリースをアプリが取得します。インストール前に、アプリID、バージョン、署名と、公開されていればSHA-256を検証します。
+PixBox checks [GitHub Releases](https://github.com/inaho-tech/pixbox/releases) at startup. Open **Settings → Update** to review a release and download its APK. PixBox verifies the application ID, version, signing certificate, and any published SHA-256 digest before opening Android's installer. Android asks for permission the first time PixBox requests an installation.
 
-## プロジェクト構成
+For a new release, advance the version name and code, create a `vX.Y.Z` GitHub release, and attach `PixBox-X.Y.Z.apk` signed with the same key as the installed app.
 
-| ディレクトリ | 内容 |
-| --- | --- |
-| `app/` | Androidアプリ。Jetpack Composeによる画面、ライブラリ、ログイン、アップデーター |
-| `fanbox-api/` | FANBOXの通信、投稿やクリエイターのデータ変換 |
-| `gradle/` | Gradle Wrapperとライブラリのバージョン設定 |
+## Responsible use
 
-## ライセンス
+Save only content you have permission to keep, and follow the terms and rules of the services you use.
 
-[Apache License 2.0](LICENSE)。同梱コンポーネントの必須表記は [NOTICE](NOTICE) と [ライセンス原文](app/src/main/assets/licenses/) にあり、アプリ内の **マイページ → ライセンス** でも確認できます。
+## License
+
+[Apache License 2.0](LICENSE). Required notices and license texts are in [NOTICE](NOTICE), [the license assets](app/src/main/assets/licenses/), and the app's license screen.
+
+## Author
+
+[Inaho Tech](https://github.com/inaho-tech)

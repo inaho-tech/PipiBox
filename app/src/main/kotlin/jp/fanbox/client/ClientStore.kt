@@ -29,6 +29,7 @@ data class Preferences(
     val accentColor: String = "blue",
     val glass: Boolean = true,
     val hideNavigation: Boolean = false,
+    val focusMode: Boolean = false,
     val cardStyle: String = "standard",
     val history: Boolean = true,
     val adultContent: Boolean = true,

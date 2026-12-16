@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="PixBox">
+  <defs>
+    <linearGradient id="mark" x1="38" y1="26" x2="77" y2="76" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff9ff"/>
+      <stop offset=".5" stop-color="#d5ebff"/>
+      <stop offset="1" stop-color="#8db9ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="108" height="108" rx="25" fill="#101c3b"/>
+  <path fill="url(#mark)" fill-rule="evenodd" d="M26 82l9-57h26c16 0 24 8 22 21-2 14-12 21-27 21H44l-2 10q-1 5-6 5zm23-43-2 14h10c7 0 11-3 12-8 1-4-2-6-8-6z"/>
+</svg>

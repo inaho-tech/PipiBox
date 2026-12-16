@@ -127,6 +127,12 @@ internal fun SettingsScreen(store: ClientStore, data: LocalData, back: () -> Uni
                         }
                         item {
                             SettingGroup(title = "ナビゲーション") {
+                                item {
+                                    SettingsToggle("フォーカスモード", p.focusMode,
+                                        "Androidのステータスバーとナビゲーションバーを隠します。画面端からスワイプすると一時的に表示できます。") { value ->
+                                        store.preferences { it.copy(focusMode = value) }
+                                    }
+                                }
                                 if (android.os.Build.VERSION.SDK_INT >= 33) {
                                     item { SettingsToggle("ガラス風ナビゲーション", p.glass) { value -> store.preferences { it.copy(glass = value) } } }
                                 }

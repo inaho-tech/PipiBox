@@ -1,8 +1,14 @@
 package jp.fanbox.client
 
 import android.os.Build
+import android.view.Window
 import android.view.WindowManager
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import android.content.Intent
 import android.os.Bundle
@@ -32,6 +38,9 @@ class MainActivity : ComponentActivity() {
                 else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
             }
         }
+        lifecycleScope.launch {
+            store.local.map { it.preferences.focusMode }.distinctUntilChanged().collect(window::applyFocusMode)
+        }
         if (savedInstanceState == null) receive(intent)
         setContent { ClientApp(store, pendingTarget) { pendingTarget = null } }
     }
@@ -39,6 +48,11 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         store.accounts.recheck()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) window.applyFocusMode(store.local.value.preferences.focusMode)
     }
 
     override fun onStop() {
@@ -57,5 +71,13 @@ class MainActivity : ComponentActivity() {
             pendingTarget = intent.dataString?.let(FanboxTarget::parse)
         }
     }
+}
+
+internal fun Window.applyFocusMode(enabled: Boolean) {
+    val insets = WindowCompat.getInsetsController(this, decorView)
+    val bars = WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.navigationBars()
+    insets.systemBarsBehavior = if (enabled) WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    else WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+    if (enabled) insets.hide(bars) else insets.show(bars)
 }
 

@@ -1,5 +1,9 @@
 package jp.fanbox.client.ui
 
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
+import jp.fanbox.client.applyFocusMode
+
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
@@ -455,6 +459,8 @@ internal fun PostScreen(
                 onDismissRequest = { privatePicture = null },
                 properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
             ) {
+                val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+                LaunchedEffect(window, data.preferences.focusMode) { window?.applyFocusMode(data.preferences.focusMode) }
                 ImageViewer(pictures, index, { privatePicture = null }, artworkSource, adult = post?.adult == true)
             }
         }
