@@ -1,72 +1,72 @@
 <p align="center">
-  <img src="assets/pixbox-icon.svg" width="88" alt="PixBox app icon">
+  <img src="assets/pixbox-icon.svg" width="88" alt="PixBoxのアイコン">
 </p>
 <h1 align="center">PixBox</h1>
 <p align="center">
-  <strong>Follow the creators you support and keep track of what you read.</strong><br>
-  An unofficial Android client for reading and organizing pixivFANBOX posts.
+  <strong>支援中のクリエイターを追い、読みたい投稿を手元に。</strong><br>
+  pixivFANBOXの投稿を閲覧・整理する非公式Androidクライアントです。
 </p>
-<p align="center"><a href="README.ja.md">日本語</a> · English</p>
+<p align="center">日本語 · <a href="README.en.md">English</a></p>
 <p align="center">
-  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&amp;logoColor=white" alt="Android 8.0+">
-  <img src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&amp;logoColor=white" alt="Kotlin and Compose">
-  <img src="https://img.shields.io/badge/Library-On--device-FF9F0A" alt="On-device library">
+  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&amp;logoColor=white" alt="Android 8.0以上">
+  <img src="https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&amp;logoColor=white" alt="KotlinとCompose">
+  <img src="https://img.shields.io/badge/Library-On--device-FF9F0A" alt="端末内ライブラリ">
   <img src="https://img.shields.io/badge/License-Apache--2.0-202124" alt="Apache License 2.0">
 </p>
 <p align="center">
-  <a href="https://github.com/inaho-tech/pixbox/releases"><img src="https://img.shields.io/badge/Get_it_on-GitHub_Releases-24292f?style=for-the-badge&amp;logo=github" alt="Get it on GitHub Releases"></a>
+  <a href="https://github.com/inaho-tech/pixbox/releases"><img src="https://img.shields.io/badge/Get_it_on-GitHub_Releases-24292f?style=for-the-badge&amp;logo=github" alt="GitHub Releasesから入手"></a>
 </p>
 
-## About PixBox
+## PixBoxについて
 
-PixBox brings creator discovery, post reading, and an on-device library together in one Android app. Guests can read public posts. Sign in through the official pixivFANBOX login page to read posts available to your account and use account features.
+クリエイターの検索、投稿の閲覧、端末内ライブラリを一つのアプリで使えます。ゲストでも公開投稿を読めます。pixivFANBOXの公式画面でログインすると、支援中の投稿やアカウント機能を利用できます。
 
-## Privacy by design
+## プライバシー
 
-- The reading library and browsing history stay on the device and are separated by account.
-- pixivFANBOX handles sign-in. Stored session information is encrypted with a key managed by Android Keystore.
-- A six-digit PIN can lock PixBox at startup or when you return to the app.
+- ライブラリと閲覧履歴は端末内で管理し、アカウントごとに分けて保存します。
+- ログインはpixivFANBOXの公式画面で行い、保存したセッション情報はAndroid Keystoreで管理する鍵で暗号化します。
+- 起動時やアプリに戻ったときに、6桁のPINでロックできます。
 
-PixBox connects to pixivFANBOX, the media and embedded services shown in posts, and GitHub Releases for app updates. Update checks do not send FANBOX credentials to GitHub.
+投稿の表示にはpixivFANBOXや埋め込み元のサービスと、更新確認にはGitHub Releasesと通信します。更新確認にFANBOXのログイン情報は使用しません。
 
-## Features
+## 機能
 
-### Home and discovery
+### ホームと検索
 
-- Swipe between the latest feed, supported creators' posts, and favorite creators.
-- Search by creator name or ID, or open a FANBOX URL.
+- 新着・支援中・お気に入りをホームで左右に切り替え。
+- クリエイター名やIDで検索。FANBOXのURLから投稿やプロフィールを表示。
 
-### Reading and in-app browser
+### 閲覧とアプリ内ブラウザ
 
-- Read posts, search their text, follow preview cards, and view images full screen.
-- Open FANBOX support plans, newsletters, and help in the app.
+- 投稿の本文内検索、リンクカード、全画面の画像ビューア。
+- 支援プラン、おたより、ヘルプをアプリ内で表示。
 
-### Library and exports
+### ライブラリと保存
 
-- Save posts to Read Later or collections, and resume interrupted reading.
-- Export eligible posts as a PDF or save their images as a PDF or ZIP.
+- 「あとで読む」、コレクション、読みかけの投稿の再開。
+- 対応する投稿をPDFや画像ZIPとして保存。
 
-### Settings and interaction
+### 設定と操作
 
-- Choose a theme, wallpaper colors, or one of five accent colors.
-- Hide Android's status and navigation bars with Focus mode. Swipe from a screen edge to reveal them temporarily.
-- Check and download updates from GitHub Releases.
+- テーマ、壁紙配色、5色のアクセントカラー。
+- フォーカスモードでAndroidのステータスバーとナビゲーションバーを非表示。画面端からスワイプすると一時的に表示できます。
+- GitHub Releasesから更新の確認とダウンロード。
 
-## Project structure
+## プロジェクト構成
 
 ~~~text
 .
-├── app/          Android app (Kotlin / Jetpack Compose)
-├── assets/       README assets
-├── fanbox-api/   FANBOX requests and response parsing
-└── gradle/       Gradle configuration and wrapper
+├── app/          Androidアプリ（Kotlin / Jetpack Compose）
+├── assets/       README用の素材
+├── fanbox-api/   FANBOXとの通信とレスポンスの解析
+└── gradle/       Gradleの設定とWrapper
 ~~~
 
-## Build
+## ビルド
 
-Requirements:
+必要なもの
 
-- Android Studio compatible with AGP 9.5.3
+- AGP 9.5.3に対応するAndroid Studio
 - JDK 21
 - Android SDK 37.2
 
@@ -74,22 +74,22 @@ Requirements:
 .\gradlew.bat :fanbox-api:test :app:testDebugUnitTest :app:assembleRelease
 ~~~
 
-Use `./gradlew` on macOS or Linux. The unsigned APK is generated at `app/build/outputs/apk/release/app-release-unsigned.apk`.
+macOSやLinuxでは `./gradlew` を使います。未署名のAPKは `app/build/outputs/apk/release/app-release-unsigned.apk` に出力されます。
 
-## Updates
+## アップデート
 
-PixBox checks [GitHub Releases](https://github.com/inaho-tech/pixbox/releases) at startup. Open **Settings → Update** to review a release and download its APK. PixBox verifies the application ID, version, signing certificate, and any published SHA-256 digest before opening Android's installer. Android asks for permission the first time PixBox requests an installation.
+PixBoxは起動時に[GitHub Releases](https://github.com/inaho-tech/pixbox/releases)を確認します。**設定 → アップデート**で変更内容を確認し、APKをダウンロードできます。アプリID、バージョン、署名、公開されている場合はSHA-256も検証してから、Androidのインストール画面を開きます。初回はPixBoxからのインストールを端末で許可する必要があります。
 
-For a new release, advance the version name and code, create a `vX.Y.Z` GitHub release, and attach `PixBox-X.Y.Z.apk` signed with the same key as the installed app.
+配布時はバージョン名とコードを更新し、`vX.Y.Z` のリリースに、インストール済みのアプリと同じ鍵で署名した `PixBox-X.Y.Z.apk` を添付します。
 
-## Responsible use
+## 利用にあたって
 
-Save only content you have permission to keep, and follow the terms and rules of the services you use.
+保存の権限があるコンテンツだけを保存し、各サービスの利用規約に従ってください。
 
-## License
+## ライセンス
 
-[Apache License 2.0](LICENSE). Required notices and license texts are in [NOTICE](NOTICE), [the license assets](app/src/main/assets/licenses/), and the app's license screen.
+[Apache License 2.0](LICENSE)。同梱コンポーネントの必須表記は [NOTICE](NOTICE)、[ライセンス原文](app/src/main/assets/licenses/)、アプリ内のライセンス画面で確認できます。
 
-## Author
+## 作者
 
 [Inaho Tech](https://github.com/inaho-tech)
