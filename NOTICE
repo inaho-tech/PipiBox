@@ -1,0 +1,16 @@
+PixBox includes source code from PiPixiv (Apache-2.0), darriousliu and contributors.
+PiPixiv commit 4e0adbf99442cd3accbfb019d8c5cfe09ef469c4
+https://github.com/darriousliu/PiPixiv
+
+FloatingGlassNavigationBar.kt, CombinedBackdrop.kt and Lens.kt retain their upstream attribution to
+compose-miuix-ui contributors (Copyright 2026) and Kyant0/AndroidLiquidGlass, Apache-2.0.
+See the source headers for origins and modifications.
+
+The Material Symbols distributed with PiPixiv also retain their licensing information in
+app/src/main/assets/licenses/Material-Symbols.txt.
+
+
+jsoup and SLF4J API are distributed under their respective MIT terms. Their copyright and license notices are included in the APK under assets/licenses.
+
+The Public Suffix List data distributed with OkHttp 5.5.1 is subject to the Mozilla Public License 2.0. The APK includes the license and a source link in assets/licenses.
+https://github.com/square/okhttp/blob/parent-5.5.1/okhttp/src/jvmTest/resources/okhttp3/internal/publicsuffix/public_suffix_list.dat

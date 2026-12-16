@@ -1,0 +1,20 @@
+PixBox
+
+Includes modified components from PiPixiv by darriousliu and contributors.
+Apache License, Version 2.0.
+https://github.com/darriousliu/PiPixiv/tree/4e0adbf99442cd3accbfb019d8c5cfe09ef469c4
+
+The floating navigation implementation includes work from compose-miuix-ui contributors (Copyright 2026) and adaptations of AndroidLiquidGlass by Kyant0.
+https://github.com/compose-miuix-ui/miuix
+https://github.com/Kyant0/AndroidLiquidGlass
+
+Material Symbols are by Google and contributors, as distributed in PiPixiv common/icons. See Material-Symbols.txt.
+
+See Apache-2.0.txt for the Apache 2.0 license applicable to the components above and the bundled Apache-licensed libraries.
+
+jsoup and SLF4J API are distributed under their respective MIT terms. See jsoup-MIT.txt and SLF4J-MIT.txt for their copyright and license notices.
+
+The OkHttp 5.5.1 Public Suffix List data (assets/PublicSuffixDatabase.list) is distributed under the Mozilla Public License 2.0. See MPL-2.0.txt.
+The corresponding source form is available at:
+https://github.com/square/okhttp/blob/parent-5.5.1/okhttp/src/jvmTest/resources/okhttp3/internal/publicsuffix/public_suffix_list.dat
+
