@@ -99,7 +99,9 @@ macOSやLinuxでは `./gradlew` を使います。未署名のAPKは `app/build/
 
 ## アップデート
 
-PixBoxは起動時に[GitHub Releases](https://github.com/inaho-tech/pixbox/releases)を確認します。**設定 → アップデート**で変更内容を確認し、APKをダウンロードできます。アプリID、バージョン、署名、公開されている場合はSHA-256も検証してから、Androidのインストール画面を開きます。初回はPixBoxからのインストールを端末で許可する必要があります。
+PixBoxは起動時に[GitHub Releases](https://github.com/inaho-tech/pixbox/releases)を確認し、新しいバージョンがあれば変更内容を表示します。「更新する」を選ぶとAPKをダウンロードし、アプリID、バージョン、署名、公開されている場合はSHA-256も検証してから、Androidのインストール画面を開きます。初回はPixBoxからのインストールを端末で許可してください。
+
+「あとで」を選んだ場合は、**マイページ → 設定 → アップデート**から更新できます。モックモードでは更新を確認しません。
 
 配布時はバージョン名とコードを更新し、`vX.Y.Z` のリリースに、インストール済みのアプリと同じ鍵で署名した `PixBox-X.Y.Z.apk` を添付します。
 

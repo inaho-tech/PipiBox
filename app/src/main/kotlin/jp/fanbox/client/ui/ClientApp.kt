@@ -197,6 +197,7 @@ private fun AccountNavigation(
     }
     val root = selectedStack.size == 1
     ClientTheme(data.preferences) {
+        StartupUpdatePrompt(store.updates)
         val glass = root && data.preferences.glass && Build.VERSION.SDK_INT >= 33
         val backdrop = if (glass) rememberLayerBackdrop() else null
         Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {

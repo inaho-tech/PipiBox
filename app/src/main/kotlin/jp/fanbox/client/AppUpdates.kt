@@ -95,6 +95,13 @@ internal class AppUpdates(private val context: Context, private val scope: Corou
     private val directory = File(context.cacheDir, "pixbox-updates")
     private val mutableState = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val state = mutableState.asStateFlow()
+    private val startupRelease = MutableStateFlow<AppRelease?>(null)
+    val prompt = startupRelease.asStateFlow()
+
+    fun dismissPrompt() {
+        startupRelease.value = null
+    }
+
     private var transfer: Job? = null
 
     fun check(force: Boolean = false) {
@@ -107,7 +114,9 @@ internal class AppUpdates(private val context: Context, private val scope: Corou
         mutableState.value = UpdateState.Checking
         scope.launch {
             try {
-                mutableState.value = withContext(Dispatchers.IO) { checkLatest() }
+                val result = withContext(Dispatchers.IO) { checkLatest() }
+                mutableState.value = result
+                if (!force && result is UpdateState.Available) startupRelease.value = result.release
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {

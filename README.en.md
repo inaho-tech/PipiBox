@@ -99,7 +99,9 @@ Use `./gradlew` on macOS or Linux. The unsigned APK is generated at `app/build/o
 
 ## Updates
 
-PixBox checks [GitHub Releases](https://github.com/inaho-tech/pixbox/releases) at startup. Open **Settings → Update** to review a release and download its APK. PixBox verifies the application ID, version, signing certificate, and any published SHA-256 digest before opening Android's installer. Android asks for permission the first time PixBox requests an installation.
+PixBox checks [GitHub Releases](https://github.com/inaho-tech/pixbox/releases) at startup and shows release notes when an update is available. Choose **Update** to download the APK. PixBox verifies the application ID, version, signing certificate, and any published SHA-256 digest before opening Android's installer. Android asks for permission the first time PixBox requests an installation.
+
+If you choose **Later**, you can update from **My page → Settings → Update**. Mock mode skips update checks.
 
 For a new release, advance the version name and code, create a `vX.Y.Z` GitHub release, and attach `PixBox-X.Y.Z.apk` signed with the same key as the installed app.
 

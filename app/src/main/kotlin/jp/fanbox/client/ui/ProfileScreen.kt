@@ -63,7 +63,6 @@ internal fun ProfileScreen(
     val themes = mapOf("system" to "端末設定", "light" to "ライト", "dark" to "ダーク", "black" to "黒")
     Screen("マイページ", action = {
         ChoiceIcon(Icons.Rounded.Palette, "テーマ", themes, data.preferences.theme, setTheme)
-        ActionIcon(Icons.Rounded.Settings, "設定", settings)
     }) { modifier ->
         ScreenList(modifier, root = true, scrollbar = data.preferences.scrollbar) {
             item {
@@ -88,6 +87,7 @@ internal fun ProfileScreen(
                     }
                     SettingGroup {
                         item { SettingsAction("おたより", icon = Icons.Rounded.Inbox, trailing = { ProfileChevron() }) { openOfficial("https://www.fanbox.cc/messages/newsletters", "おたより") } }
+                        item { SettingsAction("設定", icon = Icons.Rounded.Settings, trailing = { ProfileChevron() }, click = settings) }
                         item { SettingsAction("ヘルプ", icon = Icons.Rounded.Info, trailing = { ProfileChevron() }) { openOfficial("https://fanbox.pixiv.help/hc/ja", "ヘルプ") } }
                         item { SettingsAction("ライセンス", icon = Icons.Rounded.Book, trailing = { ProfileChevron() }, click = licenses) }
                     }

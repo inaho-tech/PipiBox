@@ -13,8 +13,8 @@ android {
         applicationId = "jp.fanbox.client"
         minSdk = 26
         targetSdk = 37
-        versionCode = 37
-        versionName = "0.3.34"
+        versionCode = 38
+        versionName = "0.3.35"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
