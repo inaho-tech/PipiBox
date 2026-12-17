@@ -1,4 +1,4 @@
 <!-- Fit the 108 dp artwork into the adaptive icon's central 72 dp viewport. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/pixbox_mark"
+    android:drawable="@drawable/pipibox_mark"
     android:inset="16.6667%" />

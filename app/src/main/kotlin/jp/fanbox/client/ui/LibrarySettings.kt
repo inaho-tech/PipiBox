@@ -195,7 +195,7 @@ internal fun LicensesScreen(back: () -> Unit) {
         ScreenList(modifier) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    PixBoxIcon(Modifier.size(44.dp))
+                    PipiBoxIcon(Modifier.size(44.dp))
                     Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
                 }
             }

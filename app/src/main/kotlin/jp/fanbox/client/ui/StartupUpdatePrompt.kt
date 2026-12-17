@@ -74,7 +74,7 @@ internal fun StartupUpdatePrompt(updates: AppUpdates) {
                 context.startActivity(intent)
                 if (intent.action == Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES) {
                     awaitingPermission = true
-                    message = "続けるには、PixBoxからのアプリのインストールを許可してください。"
+                    message = "続けるには、PipiBoxからのアプリのインストールを許可してください。"
                 }
             }
         } catch (_: ActivityNotFoundException) {
@@ -91,9 +91,9 @@ internal fun StartupUpdatePrompt(updates: AppUpdates) {
         onDismissRequest = { if (transfer == null) dismiss() },
         title = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                PixBoxIcon(Modifier.size(48.dp))
+                PipiBoxIcon(Modifier.size(48.dp))
                 Column {
-                    Text("PixBox の更新", style = MaterialTheme.typography.titleLarge)
+                    Text("PipiBox の更新", style = MaterialTheme.typography.titleLarge)
                     Text("v${updates.installedVersion}  →  v${release.version}",
                         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 }

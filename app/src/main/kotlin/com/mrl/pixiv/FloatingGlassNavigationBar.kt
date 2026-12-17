@@ -1,4 +1,4 @@
-// Modified for Fanbox Client: Japanese FANBOX destinations and app icons.
+// Modified for PipiBox: Japanese FANBOX destinations and app icons.
 // Copyright 2026, compose-miuix-ui contributors
 // SPDX-License-Identifier: Apache-2.0
 // Adapted liquid optics from the Miuix 0.9.4 example and Kyant0/AndroidLiquidGlass (Apache-2.0).

@@ -1,7 +1,7 @@
 <p align="center">
-  <img src="assets/pixbox-icon.svg" width="88" alt="PixBox app icon">
+  <img src="assets/pipibox-icon.svg" width="88" alt="PipiBox app icon">
 </p>
-<h1 align="center">PixBox</h1>
+<h1 align="center">PipiBox</h1>
 <p align="center">
   <strong>Follow the creators you support and keep track of what you read.</strong><br>
   An unofficial Android client for reading and organizing pixivFANBOX posts.
@@ -23,31 +23,31 @@ These screenshots show sample data in dark mode.
 
 <table>
   <tr>
-    <td align="center"><img src="screen-shot/home-tab.png" width="240" alt="PixBox – Home"><br><sub>Home</sub></td>
-    <td align="center"><img src="screen-shot/search-tab.png" width="240" alt="PixBox – Search"><br><sub>Search</sub></td>
-    <td align="center"><img src="screen-shot/creator-tab.png" width="240" alt="PixBox – Creators"><br><sub>Creators</sub></td>
+    <td align="center"><img src="screen-shot/home-tab.png" width="240" alt="PipiBox – Home"><br><sub>Home</sub></td>
+    <td align="center"><img src="screen-shot/search-tab.png" width="240" alt="PipiBox – Search"><br><sub>Search</sub></td>
+    <td align="center"><img src="screen-shot/creator-tab.png" width="240" alt="PipiBox – Creators"><br><sub>Creators</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="screen-shot/creator-page.png" width="240" alt="PixBox – Creator profile"><br><sub>Creator profile</sub></td>
-    <td align="center"><img src="screen-shot/post.png" width="240" alt="PixBox – Post details"><br><sub>Post details</sub></td>
-    <td align="center"><img src="screen-shot/library-tab.png" width="240" alt="PixBox – Library"><br><sub>Library</sub></td>
+    <td align="center"><img src="screen-shot/creator-page.png" width="240" alt="PipiBox – Creator profile"><br><sub>Creator profile</sub></td>
+    <td align="center"><img src="screen-shot/post.png" width="240" alt="PipiBox – Post details"><br><sub>Post details</sub></td>
+    <td align="center"><img src="screen-shot/library-tab.png" width="240" alt="PipiBox – Library"><br><sub>Library</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="screen-shot/mypage-tab.png" width="240" alt="PixBox – My page"><br><sub>My page</sub></td>
+    <td align="center"><img src="screen-shot/mypage-tab.png" width="240" alt="PipiBox – My page"><br><sub>My page</sub></td>
   </tr>
 </table>
 
-## About PixBox
+## About PipiBox
 
-PixBox brings creator discovery, post reading, and an on-device library together in one Android app. Guests can read public posts. Sign in through the official pixivFANBOX login page to read posts available to your account and use account features.
+PipiBox brings creator discovery, post reading, and an on-device library together in one Android app. Guests can read public posts. Sign in through the official pixivFANBOX login page to read posts available to your account and use account features.
 
 ## Privacy by design
 
 - The reading library and browsing history stay on the device and are separated by account.
 - pixivFANBOX handles sign-in. Stored session information is encrypted with a key managed by Android Keystore.
-- A six-digit PIN can lock PixBox at startup or when you return to the app.
+- A six-digit PIN can lock PipiBox at startup or when you return to the app.
 
-PixBox connects to pixivFANBOX, the media and embedded services shown in posts, and GitHub Releases for app updates. Update checks do not send FANBOX credentials to GitHub.
+PipiBox connects to pixivFANBOX, the media and embedded services shown in posts, and GitHub Releases for app updates. Update checks do not send FANBOX credentials to GitHub.
 
 ## Features
 
@@ -99,11 +99,13 @@ Use `./gradlew` on macOS or Linux. The unsigned APK is generated at `app/build/o
 
 ## Updates
 
-PixBox checks [GitHub Releases](https://github.com/inaho-tech/pixbox/releases) at startup and shows release notes when an update is available. Choose **Update** to download the APK. PixBox verifies the application ID, version, signing certificate, and any published SHA-256 digest before opening Android's installer. Android asks for permission the first time PixBox requests an installation.
+PipiBox checks [GitHub Releases](https://github.com/inaho-tech/pixbox/releases) at startup and shows release notes when an update is available. Choose **Update** to download the APK. PipiBox verifies the application ID, version, signing certificate, and any published SHA-256 digest before opening Android's installer. Android asks for permission the first time PipiBox requests an installation.
 
 If you choose **Later**, you can update from **My page → Settings → Update**. Mock mode skips update checks.
 
-For a new release, advance the version name and code, create a `vX.Y.Z` GitHub release, and attach `PixBox-X.Y.Z.apk` signed with the same key as the installed app.
+For a fresh install, choose `PipiBox-X.Y.Z.apk`. The second APK in v0.3.37 is identical and uses the previous filename for older clients. Update to v0.3.37 or later before the repository rename to keep in-app updates working.
+
+For a new release, advance the version name and code, create a `vX.Y.Z` GitHub release, and attach `PipiBox-X.Y.Z.apk` signed with the same key as the installed app.
 
 ## Responsible use
 

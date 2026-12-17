@@ -1,4 +1,4 @@
-// Modified for Fanbox Client: Android-only pull gesture.
+// Modified for PipiBox: Android-only pull gesture.
 package com.mrl.pixiv.common.compose.ui
 
 import androidx.compose.foundation.layout.Box

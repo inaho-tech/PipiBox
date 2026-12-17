@@ -1,4 +1,4 @@
 <resources>
-    <string name="app_name">PixBox</string>
-    <color name="pixbox_ink">#101C3B</color>
+    <string name="app_name">PipiBox</string>
+    <color name="pipibox_ink">#101C3B</color>
 </resources>

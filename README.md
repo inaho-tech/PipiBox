@@ -1,7 +1,7 @@
 <p align="center">
-  <img src="assets/pixbox-icon.svg" width="88" alt="PixBoxのアイコン">
+  <img src="assets/pipibox-icon.svg" width="88" alt="PipiBoxのアイコン">
 </p>
-<h1 align="center">PixBox</h1>
+<h1 align="center">PipiBox</h1>
 <p align="center">
   <strong>支援中のクリエイターを追い、読みたい投稿を手元に。</strong><br>
   pixivFANBOXの投稿を閲覧・整理する非公式Androidクライアントです。
@@ -23,21 +23,21 @@
 
 <table>
   <tr>
-    <td align="center"><img src="screen-shot/home-tab.png" width="240" alt="PixBoxのホーム"><br><sub>ホーム</sub></td>
-    <td align="center"><img src="screen-shot/search-tab.png" width="240" alt="PixBoxの探す"><br><sub>探す</sub></td>
-    <td align="center"><img src="screen-shot/creator-tab.png" width="240" alt="PixBoxのクリエイター"><br><sub>クリエイター</sub></td>
+    <td align="center"><img src="screen-shot/home-tab.png" width="240" alt="PipiBoxのホーム"><br><sub>ホーム</sub></td>
+    <td align="center"><img src="screen-shot/search-tab.png" width="240" alt="PipiBoxの探す"><br><sub>探す</sub></td>
+    <td align="center"><img src="screen-shot/creator-tab.png" width="240" alt="PipiBoxのクリエイター"><br><sub>クリエイター</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="screen-shot/creator-page.png" width="240" alt="PixBoxのクリエイターページ"><br><sub>クリエイターページ</sub></td>
-    <td align="center"><img src="screen-shot/post.png" width="240" alt="PixBoxの投稿詳細"><br><sub>投稿詳細</sub></td>
-    <td align="center"><img src="screen-shot/library-tab.png" width="240" alt="PixBoxのライブラリ"><br><sub>ライブラリ</sub></td>
+    <td align="center"><img src="screen-shot/creator-page.png" width="240" alt="PipiBoxのクリエイターページ"><br><sub>クリエイターページ</sub></td>
+    <td align="center"><img src="screen-shot/post.png" width="240" alt="PipiBoxの投稿詳細"><br><sub>投稿詳細</sub></td>
+    <td align="center"><img src="screen-shot/library-tab.png" width="240" alt="PipiBoxのライブラリ"><br><sub>ライブラリ</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="screen-shot/mypage-tab.png" width="240" alt="PixBoxのマイページ"><br><sub>マイページ</sub></td>
+    <td align="center"><img src="screen-shot/mypage-tab.png" width="240" alt="PipiBoxのマイページ"><br><sub>マイページ</sub></td>
   </tr>
 </table>
 
-## PixBoxについて
+## PipiBoxについて
 
 クリエイターの検索、投稿の閲覧、端末内ライブラリを一つのアプリで使えます。ゲストでも公開投稿を読めます。pixivFANBOXの公式画面でログインすると、支援中の投稿やアカウント機能を利用できます。
 
@@ -99,11 +99,13 @@ macOSやLinuxでは `./gradlew` を使います。未署名のAPKは `app/build/
 
 ## アップデート
 
-PixBoxは起動時に[GitHub Releases](https://github.com/inaho-tech/pixbox/releases)を確認し、新しいバージョンがあれば変更内容を表示します。「更新する」を選ぶとAPKをダウンロードし、アプリID、バージョン、署名、公開されている場合はSHA-256も検証してから、Androidのインストール画面を開きます。初回はPixBoxからのインストールを端末で許可してください。
+PipiBoxは起動時に[GitHub Releases](https://github.com/inaho-tech/pixbox/releases)を確認し、新しいバージョンがあれば変更内容を表示します。「更新する」を選ぶとAPKをダウンロードし、アプリID、バージョン、署名、公開されている場合はSHA-256も検証してから、Androidのインストール画面を開きます。初回はPipiBoxからのインストールを端末で許可してください。
 
 「あとで」を選んだ場合は、**マイページ → 設定 → アップデート**から更新できます。モックモードでは更新を確認しません。
 
-配布時はバージョン名とコードを更新し、`vX.Y.Z` のリリースに、インストール済みのアプリと同じ鍵で署名した `PixBox-X.Y.Z.apk` を添付します。
+新規インストールには `PipiBox-X.Y.Z.apk` を選んでください。v0.3.37 に添付した旧名のAPKは、旧版からの更新用で、内容は同じです。リポジトリの改名前に v0.3.37 以降へ更新すると、改名後もアプリから更新を確認できます。
+
+配布時はバージョン名とコードを更新し、`vX.Y.Z` のリリースに、インストール済みのアプリと同じ鍵で署名した `PipiBox-X.Y.Z.apk` を添付します。
 
 ## 利用にあたって
 

@@ -1,4 +1,4 @@
-PixBox
+PipiBox
 
 Includes modified components from PiPixiv by darriousliu and contributors.
 Apache License, Version 2.0.

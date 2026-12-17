@@ -29,8 +29,10 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-internal const val PixBoxReleases = "https://github.com/inaho-tech/pixbox/releases"
-private const val LatestReleaseApi = "https://api.github.com/repos/inaho-tech/pixbox/releases/latest"
+// Repository ID stays the same when the owner renames the repository.
+private const val LatestReleaseApi = "https://api.github.com/repositories/1499303345/releases/latest"
+private val releaseRoots = listOf("PipiBox", "pixbox").map { "https://github.com/inaho-tech/$it/releases" }
+private val releaseJson = Json { ignoreUnknownKeys = true }
 private const val MaxApkBytes = 128L * 1024 * 1024
 private val versionPattern = Regex("v?(0|[1-9][0-9]{0,7})\\.(0|[1-9][0-9]{0,7})\\.(0|[1-9][0-9]{0,7})")
 private val digestPattern = Regex("sha256:([0-9a-fA-F]{64})")
@@ -68,17 +70,24 @@ private data class GitHubAsset(
 
 private fun versionParts(value: String) = versionPattern.matchEntire(value)?.groupValues?.drop(1)?.map(String::toInt)
 
-internal fun newestPixBoxRelease(response: String, installedVersion: String): UpdateState {
-    val result = Json { ignoreUnknownKeys = true }.decodeFromString<GitHubRelease>(response)
+internal fun newestPipiBoxRelease(response: String, installedVersion: String): UpdateState {
+    val result = releaseJson.decodeFromString<GitHubRelease>(response)
     val installed = versionParts(installedVersion) ?: return UpdateState.NoRelease
     val candidate = versionParts(result.tag) ?: return UpdateState.NoRelease
     if (result.draft || result.prerelease) return UpdateState.NoRelease
     val firstDifference = candidate.zip(installed).firstOrNull { it.first != it.second }
     if (firstDifference == null || firstDifference.first < firstDifference.second) return UpdateState.UpToDate
     val version = result.tag.removePrefix("v")
-    val name = "PixBox-$version.apk"
-    val expectedUrl = "$PixBoxReleases/download/${result.tag}/$name"
-    val asset = result.assets.firstOrNull { it.name == name && it.url == expectedUrl && it.state == "uploaded" && it.size in 1..MaxApkBytes }
+    val name = "PipiBox-$version.apk"
+    val asset = listOf(name, "PixBox-$version.apk").firstNotNullOfOrNull { filename ->
+        result.assets.firstOrNull { asset ->
+            asset.name == filename && asset.state == "uploaded" && asset.size in 1..MaxApkBytes &&
+                releaseRoots.any { root ->
+                    asset.url.startsWith("$root/", ignoreCase = true) &&
+                        asset.url.drop(root.length) == "/download/${result.tag}/$filename"
+                }
+        }
+    }
         ?: return UpdateState.Error("署名済みの $name がリリースに見つかりません。")
     val digest = asset.digest?.let {
         digestPattern.matchEntire(it)?.groupValues?.get(1)?.lowercase()
@@ -92,7 +101,9 @@ internal class AppUpdates(private val context: Context, private val scope: Corou
     private val manager = context.packageManager
     private val signingFlag = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
     val installedVersion: String = manager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
-    private val directory = File(context.cacheDir, "pixbox-updates")
+    var releasesUrl = releaseRoots.last()
+        private set
+    private val directory = File(context.cacheDir, "pipibox-updates")
     private val mutableState = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val state = mutableState.asStateFlow()
     private val startupRelease = MutableStateFlow<AppRelease?>(null)
@@ -129,7 +140,12 @@ internal class AppUpdates(private val context: Context, private val scope: Corou
         val connection = connect(URI(LatestReleaseApi), "application/vnd.github+json")
         try {
             return when (connection.responseCode) {
-                200 -> newestPixBoxRelease(connection.inputStream.use { it.readBoundedText() }, installedVersion)
+                200 -> {
+                    val response = connection.inputStream.use { it.readBoundedText() }
+                    val result = newestPipiBoxRelease(response, installedVersion)
+                    if (result is UpdateState.Available) releasesUrl = result.release.url.substringBefore("/download/")
+                    result
+                }
                 404 -> UpdateState.NoRelease
                 403, 429 -> throw UpdateFailure("GitHubの利用制限に達しました。時間をおいて再試行してください。")
                 else -> throw IOException("Release HTTP ${connection.responseCode}")
@@ -208,7 +224,7 @@ internal class AppUpdates(private val context: Context, private val scope: Corou
             }
             val actual = digest.digest().joinToString("") { "%02x".format(it) }
             if (release.sha256 != null && actual != release.sha256) throw UpdateFailure("APKのチェックサムが一致しません。")
-            val apk = File(directory, "PixBox-${release.version}.apk")
+            val apk = File(directory, "PipiBox-${release.version}.apk")
             if (!partial.renameTo(apk)) throw IOException("Cannot save update APK")
             if (!verifiedApk(apk, release)) {
                 apk.delete()
@@ -226,7 +242,10 @@ internal class AppUpdates(private val context: Context, private val scope: Corou
             val host = url.host?.lowercase()
             if (url.scheme != "https" || url.userInfo != null || url.port !in listOf(-1, 443) ||
                 host !in setOf("github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com", "github-releases.githubusercontent.com") ||
-                (host == "github.com" && !url.path.startsWith("/inaho-tech/pixbox/releases/download/"))
+                (host == "github.com" && releaseRoots.none { root ->
+                    url.rawPath.startsWith(URI(root).path + "/download/", ignoreCase = true) &&
+                        url.rawPath.substringAfterLast('/') == start.rawPath.substringAfterLast('/')
+                })
             ) throw UpdateFailure("GitHub Releasesのダウンロード先を確認できませんでした。")
             val connection = connect(url, "application/octet-stream")
             try {
@@ -269,7 +288,7 @@ private fun connect(uri: URI, accept: String): HttpsURLConnection = (uri.toURL()
     connectTimeout = 10_000
     readTimeout = 12_000
     setRequestProperty("Accept", accept)
-    setRequestProperty("User-Agent", "PixBox")
+    setRequestProperty("User-Agent", "PipiBox")
 }
 
 private fun InputStream.readBoundedText(): String {

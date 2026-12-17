@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "PixBox"
+rootProject.name = "PipiBox"
 include(":app", ":fanbox-api")

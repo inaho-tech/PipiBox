@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import jp.fanbox.client.AppUpdates
-import jp.fanbox.client.PixBoxReleases
 import jp.fanbox.client.UpdateState
 
 internal fun UpdateState.settingsSummary(version: String): String = when (this) {
@@ -57,9 +56,9 @@ internal fun UpdatePanel(updates: AppUpdates, state: UpdateState) {
         Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    PixBoxIcon(Modifier.size(52.dp))
+                    PipiBoxIcon(Modifier.size(52.dp))
                     Column {
-                        Text(release?.let { "PixBox v${it.version}" } ?: "PixBox", style = MaterialTheme.typography.titleLarge)
+                        Text(release?.let { "PipiBox v${it.version}" } ?: "PipiBox", style = MaterialTheme.typography.titleLarge)
                         Text("現在のバージョン v${updates.installedVersion}", style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -95,7 +94,7 @@ internal fun UpdatePanel(updates: AppUpdates, state: UpdateState) {
                                 else {
                                     context.startActivity(intent)
                                     if (intent.action == android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES) {
-                                        installMessage = "PixBoxからのインストールを許可したら、この画面でもう一度インストールを押してください。"
+                                        installMessage = "PipiBoxからのインストールを許可したら、この画面でもう一度インストールを押してください。"
                                     }
                                 }
                             } catch (_: ActivityNotFoundException) {
@@ -109,7 +108,7 @@ internal fun UpdatePanel(updates: AppUpdates, state: UpdateState) {
                         }) { ControlLabel("再試行") }
                         else -> FilledTonalButton(onClick = { updates.check(force = true) }) { ControlLabel("更新を確認") }
                     }
-                    TextButton(onClick = { context.openWeb(release?.let { "$PixBoxReleases/tag/${it.tag}" } ?: PixBoxReleases) }) {
+                    TextButton(onClick = { context.openWeb(release?.let { "${updates.releasesUrl}/tag/${it.tag}" } ?: updates.releasesUrl) }) {
                         ControlLabel("GitHub Releases")
                     }
                 }

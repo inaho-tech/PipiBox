@@ -1,4 +1,4 @@
-// Modified for Fanbox Client: Android elapsed clock bridge.
+// Modified for PipiBox: Android elapsed clock bridge.
 package com.mrl.pixiv.common.compose.ui
 
 import androidx.compose.animation.animateColorAsState

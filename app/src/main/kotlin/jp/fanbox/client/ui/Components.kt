@@ -102,11 +102,11 @@ import kotlinx.coroutines.flow.collect
 internal data class Load<T>(val data: T? = null, val loading: Boolean = true, val error: String? = null)
 
 @Composable
-internal fun PixBoxIcon(modifier: Modifier = Modifier) {
+internal fun PipiBoxIcon(modifier: Modifier = Modifier) {
     Image(
-        painter = painterResource(R.drawable.pixbox_mark),
+        painter = painterResource(R.drawable.pipibox_mark),
         contentDescription = null,
-        modifier = modifier.clip(MaterialTheme.shapes.large).background(colorResource(R.color.pixbox_ink)),
+        modifier = modifier.clip(MaterialTheme.shapes.large).background(colorResource(R.color.pipibox_ink)),
     )
 }
 

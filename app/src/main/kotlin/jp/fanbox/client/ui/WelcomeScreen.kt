@@ -77,7 +77,7 @@ internal fun WelcomeScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
-                            PixBoxIcon(Modifier.size(76.dp))
+                            PipiBoxIcon(Modifier.size(76.dp))
                             Text(
                                 when (page) {
                                     0 -> "${stringResource(R.string.app_name)}へようこそ"
@@ -153,13 +153,13 @@ private fun ConsentNotice() {
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     NoticeSection("非公式アプリについて",
-                        "PixBoxは独立して開発された非公式アプリです。ピクシブ株式会社が提供・運営するアプリではありません。")
+                        "PipiBoxは独立して開発された非公式アプリです。ピクシブ株式会社が提供・運営するアプリではありません。")
                     NoticeSection("アカウントと利用規約",
                         "各サービスの利用規約と年齢制限を守ってください。ログイン状態を維持するため、端末にセッション情報を保存します。いいねやフォローは実際のアカウントに反映されます。")
                     NoticeSection("投稿の保存と利用",
                         "投稿の権利はクリエイターなどの権利者に帰属します。保存機能が使えること自体は、利用の許可を意味しません。法令や利用規約、権利者の許諾の範囲を守り、無断転載や再配布はお控えください。")
                     NoticeSection("支援と決済",
-                        "支援の申し込みや解約は公式サービスで行います。手続きの前に、公式画面で金額、更新条件、解約方法をご確認ください。PixBoxを削除しても支援は解約されません。")
+                        "支援の申し込みや解約は公式サービスで行います。手続きの前に、公式画面で金額、更新条件、解約方法をご確認ください。PipiBoxを削除しても支援は解約されません。")
                     NoticeSection("動作と責任の範囲",
                         "サービスの仕様変更や通信障害などにより、表示や保存に失敗する場合があります。情報の正確性や継続的な動作は保証できません。重要な情報は公式画面でもご確認ください。開発者の故意・重過失による損害を含め、法令上の責任を本記載により免除・制限するものではありません。")
                 }
