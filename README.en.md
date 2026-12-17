@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/License-Apache--2.0-202124" alt="Apache License 2.0">
 </p>
 <p align="center">
-  <a href="https://github.com/inaho-tech/pixbox/releases"><img src="https://img.shields.io/badge/Get_it_on-GitHub_Releases-24292f?style=for-the-badge&amp;logo=github" alt="Get it on GitHub Releases"></a>
+  <a href="https://github.com/inaho-tech/PipiBox/releases"><img src="https://img.shields.io/badge/Get_it_on-GitHub_Releases-24292f?style=for-the-badge&amp;logo=github" alt="Get it on GitHub Releases"></a>
 </p>
 
 ## Screenshots
@@ -92,7 +92,7 @@ Use `./gradlew` on macOS or Linux. The unsigned APK is generated at `app/build/o
 
 ## Updates
 
-PipiBox checks [GitHub Releases](https://github.com/inaho-tech/pixbox/releases) at startup and shows release notes when an update is available. Choose **Update** to download the APK. PipiBox verifies the application ID, version, signing certificate, and any published SHA-256 digest before opening Android's installer. Android asks for permission the first time PipiBox requests an installation.
+PipiBox checks [GitHub Releases](https://github.com/inaho-tech/PipiBox/releases) at startup and shows release notes when an update is available. Choose **Update** to download the APK. PipiBox verifies the application ID, version, signing certificate, and any published SHA-256 digest before opening Android's installer. Android asks for permission the first time PipiBox requests an installation.
 
 If you choose **Later**, you can update from **My page → Settings → Update**. Mock mode skips update checks.
 

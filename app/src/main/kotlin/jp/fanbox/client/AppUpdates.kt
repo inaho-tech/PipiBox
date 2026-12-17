@@ -110,7 +110,7 @@ internal class AppUpdates(private val context: Context, private val scope: Corou
     private val manager = context.packageManager
     private val signingFlag = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
     val installedVersion: String = manager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
-    var releasesUrl = releaseRoots.last()
+    var releasesUrl = releaseRoots.first()
         private set
     private val directory = File(context.cacheDir, "pipibox-updates")
     private val mutableState = MutableStateFlow<UpdateState>(UpdateState.Idle)

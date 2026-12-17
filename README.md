@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/License-Apache--2.0-202124" alt="Apache License 2.0">
 </p>
 <p align="center">
-  <a href="https://github.com/inaho-tech/pixbox/releases"><img src="https://img.shields.io/badge/Get_it_on-GitHub_Releases-24292f?style=for-the-badge&amp;logo=github" alt="GitHub Releasesから入手"></a>
+  <a href="https://github.com/inaho-tech/PipiBox/releases"><img src="https://img.shields.io/badge/Get_it_on-GitHub_Releases-24292f?style=for-the-badge&amp;logo=github" alt="GitHub Releasesから入手"></a>
 </p>
 
 ## スクリーンショット
@@ -92,7 +92,7 @@ macOSやLinuxでは `./gradlew` を使います。未署名のAPKは `app/build/
 
 ## アップデート
 
-PipiBoxは起動時に[GitHub Releases](https://github.com/inaho-tech/pixbox/releases)を確認し、新しいバージョンがあれば変更内容を表示します。「更新する」を選ぶとAPKをダウンロードし、アプリID、バージョン、署名、公開されている場合はSHA-256も検証してから、Androidのインストール画面を開きます。初回はPipiBoxからのインストールを端末で許可してください。
+PipiBoxは起動時に[GitHub Releases](https://github.com/inaho-tech/PipiBox/releases)を確認し、新しいバージョンがあれば変更内容を表示します。「更新する」を選ぶとAPKをダウンロードし、アプリID、バージョン、署名、公開されている場合はSHA-256も検証してから、Androidのインストール画面を開きます。初回はPipiBoxからのインストールを端末で許可してください。
 
 「あとで」を選んだ場合は、**マイページ → 設定 → アップデート**から更新できます。モックモードでは更新を確認しません。
 
