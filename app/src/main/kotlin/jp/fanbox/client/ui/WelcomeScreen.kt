@@ -116,9 +116,9 @@ internal fun WelcomeScreen(
                                     FilledTonalButton(onClick = login, enabled = !busy, shapes = ButtonDefaults.shapes(),
                                         modifier = Modifier.fillMaxWidth()) { Text("FANBOXにログイン") }
                                 }
-                                LoginNotice()
                                 OutlinedButton(onClick = guest, enabled = !busy, shapes = ButtonDefaults.shapes(),
                                     modifier = Modifier.fillMaxWidth()) { Text("ゲストで使う") }
+                                ConsentNotice()
                             }
                         }
                     }
@@ -129,16 +129,16 @@ internal fun WelcomeScreen(
 }
 
 @Composable
-private fun LoginNotice() {
+private fun ConsentNotice() {
     var open by rememberSaveable { mutableStateOf(false) }
     val linkColor = MaterialTheme.colorScheme.primary
     Text(
         buildAnnotatedString {
-            append("ログインをもって、")
+            append("ログインまたはゲスト利用を開始すると、\n")
             withStyle(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)) {
                 append("免責事項")
             }
-            append("を確認し、\n同意したものとみなします。")
+            append("を読み、同意したものとみなします。")
         },
         modifier = Modifier.fillMaxWidth().clickable(onClickLabel = "免責事項を読む") { open = true }
             .padding(vertical = 8.dp),
