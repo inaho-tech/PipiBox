@@ -17,6 +17,26 @@
   <a href="https://github.com/inaho-tech/pixbox/releases"><img src="https://img.shields.io/badge/Get_it_on-GitHub_Releases-24292f?style=for-the-badge&amp;logo=github" alt="GitHub Releasesから入手"></a>
 </p>
 
+## スクリーンショット
+
+ダークモードでサンプルデータを表示した画面です。
+
+<table>
+  <tr>
+    <td align="center"><img src="screen-shot/home-tab.png" width="240" alt="PixBoxのホーム"><br><sub>ホーム</sub></td>
+    <td align="center"><img src="screen-shot/search-tab.png" width="240" alt="PixBoxの探す"><br><sub>探す</sub></td>
+    <td align="center"><img src="screen-shot/creator-tab.png" width="240" alt="PixBoxのクリエイター"><br><sub>クリエイター</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screen-shot/creator-page.png" width="240" alt="PixBoxのクリエイターページ"><br><sub>クリエイターページ</sub></td>
+    <td align="center"><img src="screen-shot/post.png" width="240" alt="PixBoxの投稿詳細"><br><sub>投稿詳細</sub></td>
+    <td align="center"><img src="screen-shot/library-tab.png" width="240" alt="PixBoxのライブラリ"><br><sub>ライブラリ</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screen-shot/mypage-tab.png" width="240" alt="PixBoxのマイページ"><br><sub>マイページ</sub></td>
+  </tr>
+</table>
+
 ## PixBoxについて
 
 クリエイターの検索、投稿の閲覧、端末内ライブラリを一つのアプリで使えます。ゲストでも公開投稿を読めます。pixivFANBOXの公式画面でログインすると、支援中の投稿やアカウント機能を利用できます。
@@ -58,6 +78,7 @@
 .
 ├── app/          Androidアプリ（Kotlin / Jetpack Compose）
 ├── assets/       README用の素材
+├── screen-shot/  アプリのスクリーンショット
 ├── fanbox-api/   FANBOXとの通信とレスポンスの解析
 └── gradle/       Gradleの設定とWrapper
 ~~~

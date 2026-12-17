@@ -17,6 +17,26 @@
   <a href="https://github.com/inaho-tech/pixbox/releases"><img src="https://img.shields.io/badge/Get_it_on-GitHub_Releases-24292f?style=for-the-badge&amp;logo=github" alt="Get it on GitHub Releases"></a>
 </p>
 
+## Screenshots
+
+These screenshots show sample data in dark mode.
+
+<table>
+  <tr>
+    <td align="center"><img src="screen-shot/home-tab.png" width="240" alt="PixBox – Home"><br><sub>Home</sub></td>
+    <td align="center"><img src="screen-shot/search-tab.png" width="240" alt="PixBox – Search"><br><sub>Search</sub></td>
+    <td align="center"><img src="screen-shot/creator-tab.png" width="240" alt="PixBox – Creators"><br><sub>Creators</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screen-shot/creator-page.png" width="240" alt="PixBox – Creator profile"><br><sub>Creator profile</sub></td>
+    <td align="center"><img src="screen-shot/post.png" width="240" alt="PixBox – Post details"><br><sub>Post details</sub></td>
+    <td align="center"><img src="screen-shot/library-tab.png" width="240" alt="PixBox – Library"><br><sub>Library</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screen-shot/mypage-tab.png" width="240" alt="PixBox – My page"><br><sub>My page</sub></td>
+  </tr>
+</table>
+
 ## About PixBox
 
 PixBox brings creator discovery, post reading, and an on-device library together in one Android app. Guests can read public posts. Sign in through the official pixivFANBOX login page to read posts available to your account and use account features.
@@ -58,6 +78,7 @@ PixBox connects to pixivFANBOX, the media and embedded services shown in posts, 
 .
 ├── app/          Android app (Kotlin / Jetpack Compose)
 ├── assets/       README assets
+├── screen-shot/  App screenshots
 ├── fanbox-api/   FANBOX requests and response parsing
 └── gradle/       Gradle configuration and wrapper
 ~~~
