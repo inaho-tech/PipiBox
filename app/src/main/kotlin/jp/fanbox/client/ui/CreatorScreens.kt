@@ -36,7 +36,6 @@ import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.EditCalendar
-import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
@@ -85,7 +84,7 @@ internal fun CreatorsScreen(
     open: (String) -> Unit,
     login: () -> Unit,
     onScroll: (Boolean) -> Unit,
-    initialFilter: String = "お気に入り",
+    initialFilter: String = if (data.accountId == null) "最近閲覧" else "支援中",
     back: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
@@ -109,7 +108,6 @@ internal fun CreatorsScreen(
     }
     val candidates = data.creators.values.filter {
         val matchesFilter = when (filter) {
-            "お気に入り" -> it.favorite && !it.muted
             "最近閲覧" -> it.opened > 0 && !it.muted
             else -> it.muted
         }
@@ -132,7 +130,7 @@ internal fun CreatorsScreen(
         ScreenList(modifier, root = back == null, scrollbar = data.preferences.scrollbar, onScroll = onScroll) {
             item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    mapOf("お気に入り" to Icons.Rounded.Favorite, "支援中" to Icons.Rounded.Star, "フォロー中" to Icons.Rounded.People,
+                    mapOf("支援中" to Icons.Rounded.Star, "フォロー中" to Icons.Rounded.People,
                         "最近閲覧" to Icons.Rounded.History, "ミュート" to Icons.Rounded.Block)
                         .forEach { (label, icon) -> FilterChip(filter == label, { filter = label }, { ControlLabel(label) }, leadingIcon = { Icon(icon, null) }) }
 
@@ -197,7 +195,6 @@ internal fun CreatorsScreen(
             } else {
                 if (candidates.isEmpty()) item {
                     val (icon, title) = when (filter) {
-                        "お気に入り" -> Icons.Rounded.Favorite to "お気に入りのクリエイターはいません"
                         "最近閲覧" -> Icons.Rounded.History to "最近見たクリエイターはいません"
                         else -> Icons.Rounded.Block to "ミュート中のクリエイターはいません"
                     }
@@ -349,8 +346,6 @@ internal fun CreatorScreen(
                 followError?.let { error -> item { Text(error, color = MaterialTheme.colorScheme.error) } }
                 item {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        SelectIcon(Icons.Rounded.Favorite, "アプリのお気に入り", saved?.favorite == true,
-                            { store.creator(model, data.accountId) { it.copy(favorite = !it.favorite) } })
                         ActionIcon(Icons.Rounded.Star, "支援する", { openOfficial(creatorPlansUrl(id), "支援プラン") })
                         SelectIcon(Icons.Rounded.Block, "ミュート", saved?.muted == true,
                             {
@@ -467,7 +462,7 @@ internal fun CreatorScreen(
     if (confirmMute && model != null) {
         ConfirmWarning(
             title = "「${model.name}」をミュートしますか？",
-            message = "検索結果、おすすめ、クリエイターのお気に入り一覧から非表示にします。",
+            message = "検索結果、おすすめ、最近見たクリエイターから非表示にします。",
             confirmLabel = "ミュート",
             dismiss = { confirmMute = false },
             confirm = {

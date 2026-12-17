@@ -27,6 +27,17 @@ class AppUpdatesTest {
     }
 
     @Test
+    fun resolvesReleasePageEvenWhenAlreadyUpToDate() {
+        for (repo in listOf("pixbox", "PipiBox", "other")) {
+            val root = "https://github.com/inaho-tech/$repo/releases"
+            val response = release.replaceFirst("{", """{"html_url":"$root/tag/v0.3.10",""")
+            var link: String? = null
+            assertEquals(UpdateState.UpToDate, newestPipiBoxRelease(response, "0.3.10") { link = it })
+            assertEquals(if (repo == "other") null else root, link)
+        }
+    }
+
+    @Test
     fun handlesBothRepositoryAndApkNamesAndPrefersNewBrand() {
         for (repo in listOf("pixbox", "PipiBox", "pipibox")) {
             val current = release.replace("/PipiBox/releases", "/$repo/releases")

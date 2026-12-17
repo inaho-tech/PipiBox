@@ -56,7 +56,6 @@ data class SavedPost(
 @Serializable
 data class SavedCreator(
     val creator: Creator,
-    val favorite: Boolean = false,
     val pinned: Boolean = false,
     val muted: Boolean = false,
     val note: String = "",
@@ -119,7 +118,7 @@ class ClientStore(application: Application) : AndroidViewModel(application) {
             if (state.value.accountId == id && !storage.contains("state")) {
                 update {
                     it.copy(
-                        creators = mapOf(creator.id to SavedCreator(creator, favorite = true)),
+                        creators = mapOf(creator.id to SavedCreator(creator, opened = System.currentTimeMillis())),
                         posts = mapOf(post.id to SavedPost(post, later = true, collections = setOf("制作ノート"))),
                         searches = listOf("サンプル制作室"),
                         collections = listOf("制作ノート"),

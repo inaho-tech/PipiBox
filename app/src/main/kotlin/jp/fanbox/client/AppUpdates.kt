@@ -53,6 +53,7 @@ internal sealed interface UpdateState {
 @Serializable
 private data class GitHubRelease(
     @SerialName("tag_name") val tag: String,
+    @SerialName("html_url") val htmlUrl: String? = null,
     val draft: Boolean = false,
     val prerelease: Boolean = false,
     val body: String? = null,
@@ -70,11 +71,19 @@ private data class GitHubAsset(
 
 private fun versionParts(value: String) = versionPattern.matchEntire(value)?.groupValues?.drop(1)?.map(String::toInt)
 
-internal fun newestPipiBoxRelease(response: String, installedVersion: String): UpdateState {
+internal fun newestPipiBoxRelease(
+    response: String,
+    installedVersion: String,
+    onReleasesUrl: (String) -> Unit = {},
+): UpdateState {
     val result = releaseJson.decodeFromString<GitHubRelease>(response)
     val installed = versionParts(installedVersion) ?: return UpdateState.NoRelease
     val candidate = versionParts(result.tag) ?: return UpdateState.NoRelease
     if (result.draft || result.prerelease) return UpdateState.NoRelease
+    // Resolve the browser link even when there is no newer APK to download.
+    releaseRoots.firstOrNull { root ->
+        result.htmlUrl.equals("$root/tag/${result.tag}", ignoreCase = true)
+    }?.let(onReleasesUrl)
     val firstDifference = candidate.zip(installed).firstOrNull { it.first != it.second }
     if (firstDifference == null || firstDifference.first < firstDifference.second) return UpdateState.UpToDate
     val version = result.tag.removePrefix("v")
@@ -142,9 +151,7 @@ internal class AppUpdates(private val context: Context, private val scope: Corou
             return when (connection.responseCode) {
                 200 -> {
                     val response = connection.inputStream.use { it.readBoundedText() }
-                    val result = newestPipiBoxRelease(response, installedVersion)
-                    if (result is UpdateState.Available) releasesUrl = result.release.url.substringBefore("/download/")
-                    result
+                    newestPipiBoxRelease(response, installedVersion) { releasesUrl = it }
                 }
                 404 -> UpdateState.NoRelease
                 403, 429 -> throw UpdateFailure("GitHubの利用制限に達しました。時間をおいて再試行してください。")

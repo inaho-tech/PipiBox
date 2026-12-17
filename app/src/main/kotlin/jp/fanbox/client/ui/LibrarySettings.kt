@@ -8,7 +8,6 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Inbox
@@ -65,7 +64,7 @@ internal fun LibraryScreen(
     back: (() -> Unit)? = null,
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(initialTab) }
-    val tab = selectedTab.takeUnless { it == "お気に入り" } ?: "あとで読む"
+    val tab = selectedTab.takeIf { it in listOf("閲覧履歴", "読みかけ", "コレクション") } ?: "あとで読む"
     var chosenCollection by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = chosenCollection?.takeIf { it in data.collections } ?: data.collections.firstOrNull()
     var name by rememberSaveable { mutableStateOf<String?>(null) }

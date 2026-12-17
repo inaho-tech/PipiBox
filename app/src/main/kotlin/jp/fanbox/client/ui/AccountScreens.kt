@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AccountCircle
-import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PersonAdd
@@ -152,7 +152,7 @@ internal fun AccountFeedContent(
             if (selectSource != null) item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SelectIcon(Icons.Rounded.Inbox, "新着", source == AccountTimeline.Home, { selectSource(AccountTimeline.Home) })
-                    SelectIcon(Icons.Rounded.Favorite, "支援中", source == AccountTimeline.Supporting, { selectSource(AccountTimeline.Supporting) })
+                    SelectIcon(Icons.Rounded.Star, "支援中", source == AccountTimeline.Supporting, { selectSource(AccountTimeline.Supporting) })
                 }
             }
             when {

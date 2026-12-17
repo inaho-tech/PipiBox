@@ -10,21 +10,16 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clipToBounds
 import kotlinx.coroutines.launch
-import androidx.compose.runtime.key
 import jp.fanbox.client.AccountStatus
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.lazy.rememberLazyListState
-import jp.fanbox.api.PageRef
-import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import jp.fanbox.api.AccountTimeline
 import jp.fanbox.client.AccountState
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.OpenInNew
@@ -46,7 +41,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -69,17 +63,14 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.mrl.pixiv.common.compose.ui.ContentPullToRefreshBox
 import jp.fanbox.api.Creator
 import jp.fanbox.api.FanboxTarget
 import jp.fanbox.client.ClientStore
 import jp.fanbox.client.LocalData
-import jp.fanbox.client.SavedCreator
 
 private enum class HomeSource(val label: String, val icon: ImageVector) {
     New("新着", Icons.Rounded.Inbox),
     Supporting("支援中", Icons.Rounded.Star),
-    Favorites("お気に入り", Icons.Rounded.Favorite),
 }
 
 @Composable
@@ -96,31 +87,15 @@ internal fun HomeScreen(
     val context = LocalContext.current
     val signedAccount = account.current?.takeIf { it.id == data.accountId }
     val sources = rememberSaveableStateHolder()
-    var lastSource by rememberSaveable { mutableStateOf(HomeSource.New) }
-    val pager = rememberPagerState(initialPage = lastSource.ordinal) { HomeSource.entries.size }
+    val pager = rememberPagerState { HomeSource.entries.size }
     val scope = rememberCoroutineScope()
-    val selected = if (signedAccount == null) HomeSource.Favorites else HomeSource.entries[pager.currentPage]
-    LaunchedEffect(pager.settledPage, signedAccount?.id) {
-        if (signedAccount != null) {
-            lastSource = HomeSource.entries[pager.settledPage]
-            onScroll(false)
-        }
-    }
-
-    val tracked = data.creators.values.filter { it.favorite && !it.muted }
-    var filter by rememberSaveable { mutableStateOf("すべて") }
-    var favoriteRefresh by rememberSaveable { mutableIntStateOf(0) }
+    val selected = HomeSource.entries.getOrElse(pager.currentPage) { HomeSource.New }
+    LaunchedEffect(pager.settledPage, signedAccount?.id) { onScroll(false) }
     var newRefresh by rememberSaveable { mutableIntStateOf(0) }
     var supportRefresh by rememberSaveable { mutableIntStateOf(0) }
 
     Screen("ホーム", action = {
-        if (selected == HomeSource.Favorites) {
-            if (tracked.isNotEmpty()) {
-                ChoiceIcon(Icons.Rounded.FilterList, "投稿を絞り込み",
-                    listOf("すべて", "未読", "公開").associateWith { it }, filter, { filter = it })
-                ActionIcon(Icons.Rounded.Refresh, "最新の投稿に更新", { favoriteRefresh++ })
-            }
-        } else {
+        if (signedAccount != null) {
             ActionIcon(Icons.Rounded.People, "支援中のクリエイター", openSupport)
             ActionIcon(Icons.Rounded.Refresh, "タイムラインを更新", {
                 store.accounts.recheck(force = true)
@@ -133,9 +108,12 @@ internal fun HomeScreen(
         if (signedAccount != null) HomeTabs(selected) { scope.launch { pager.animateScrollToPage(it.ordinal) } }
     }) { modifier ->
         if (signedAccount == null) {
-            sources.SaveableStateProvider(HomeSource.Favorites.name) {
-                FavoriteHomeContent(modifier, store, data, tracked, filter, { filter = "すべて" }, favoriteRefresh,
-                    { favoriteRefresh++ }, openPost, discover, onScroll, active = true)
+            ScreenList(modifier, root = true, scrollbar = data.preferences.scrollbar, onScroll = onScroll) {
+                item {
+                    EmptyState(Icons.Rounded.Search, "公開投稿を探す", "ログインすると新着や支援中の投稿も読めます。") {
+                        EmptyStateAction("クリエイターを探す", discover)
+                    }
+                }
             }
         } else {
             HorizontalPager(
@@ -150,23 +128,18 @@ internal fun HomeScreen(
                 LaunchedEffect(active, signedAccount.id) { if (active) visited = true }
                 sources.SaveableStateProvider(source.name) {
                     val scroll: (Boolean) -> Unit = { down -> if (pager.currentPage == index) onScroll(down) }
-                    if (source == HomeSource.Favorites) {
-                        FavoriteHomeContent(Modifier.fillMaxSize(), store, data, tracked, filter, { filter = "すべて" }, favoriteRefresh,
-                            { favoriteRefresh++ }, openPost, discover, scroll, active, loadFeed = visited || active)
-                    } else {
-                        val supporting = source == HomeSource.Supporting
-                        val refresh: () -> Unit = {
-                            store.accounts.recheck(force = true)
-                            if (supporting) supportRefresh++ else newRefresh++
-                        }
-                        AccountFeedContent(
-                            modifier = Modifier.fillMaxSize(), state = account, store = store, data = data,
-                            source = if (supporting) AccountTimeline.Supporting else AccountTimeline.Home,
-                            retry = if (supporting) supportRefresh else newRefresh, refresh = refresh,
-                            openPost = openPost, openSupport = openSupport, login = login, discover = discover,
-                            root = true, onScroll = scroll, active = active, loadFeed = visited || active,
-                        )
+                    val supporting = source == HomeSource.Supporting
+                    val refresh: () -> Unit = {
+                        store.accounts.recheck(force = true)
+                        if (supporting) supportRefresh++ else newRefresh++
                     }
+                    AccountFeedContent(
+                        modifier = Modifier.fillMaxSize(), state = account, store = store, data = data,
+                        source = if (supporting) AccountTimeline.Supporting else AccountTimeline.Home,
+                        retry = if (supporting) supportRefresh else newRefresh, refresh = refresh,
+                        openPost = openPost, openSupport = openSupport, login = login, discover = discover,
+                        root = true, onScroll = scroll, active = active, loadFeed = visited || active,
+                    )
                 }
             }
         }
@@ -196,112 +169,6 @@ private fun HomeTabs(selected: HomeSource, select: (HomeSource) -> Unit) {
         PrimaryTabRow(selectedTabIndex = selected.ordinal, tabs = tabs)
     }
 }
-
-private data class FavoritePage(val available: List<PageRef>, val index: Int)
-
-@Composable
-private fun FavoriteHomeContent(
-    modifier: Modifier,
-    store: ClientStore,
-    data: LocalData,
-    tracked: List<SavedCreator>,
-    filter: String,
-    clearFilter: () -> Unit,
-    retry: Int,
-    refresh: () -> Unit,
-    openPost: (String, String?) -> Unit,
-    discover: () -> Unit,
-    onScroll: (Boolean) -> Unit,
-    active: Boolean,
-    loadFeed: Boolean = true,
-) {
-    var chosen by rememberSaveable { mutableStateOf("") }
-    val source = tracked.firstOrNull { it.creator.id == chosen } ?: tracked.firstOrNull()
-    val loaded by loadData(source?.creator?.id, retry, loadFeed, retainOnBack = true) {
-        source?.takeIf { loadFeed }?.let {
-            val pages = store.repository.creatorPages(it.creator.id, refresh = retry > 0)
-            if (pages.isEmpty()) HomePage<FavoritePage>(emptyList(), next = null)
-            else fetchFavoritePage(store, FavoritePage(pages, 0), retry > 0)
-        }
-    }
-    var visible by retain(source?.creator?.id) { mutableStateOf<HomePage<FavoritePage>?>(null) }
-    var incoming by retain(source?.creator?.id) { mutableStateOf<HomePage<FavoritePage>?>(null) }
-    LaunchedEffect(loaded.data) {
-        loaded.data?.let { latest ->
-            val current = visible
-            if (current == null || latest.posts.none { fresh -> current.posts.any { it.id == fresh.id } }) {
-                visible = latest
-                incoming = null
-            } else if (latest.posts.any { fresh -> current.posts.none { it.id == fresh.id } }) {
-                incoming = latest
-            }
-        }
-    }
-    val paging = rememberHomePaging(visible) { cursor -> fetchFavoritePage(store, cursor) }
-    val fetched = paging.page?.posts.orEmpty()
-    val added = incoming?.posts.orEmpty().count { fresh -> fetched.none { it.id == fresh.id } }
-    val posts = fetched.filter {
-        when (filter) {
-            "未読" -> data.posts[it.id]?.read != true
-            "公開" -> it.fee == 0
-            else -> true
-        }
-    }
-    val list = key("home-post-list") { rememberLazyListState() }
-    AutoAppendHome(list, paging, posts.size, active)
-
-    ContentPullToRefreshBox(
-        isRefreshing = loadFeed && loaded.loading, hasContent = fetched.isNotEmpty(),
-        onRefresh = { if (source != null) refresh() }, modifier = modifier,
-    ) {
-        ScreenList(Modifier, root = true, state = list, scrollbar = data.preferences.scrollbar, onScroll = onScroll) {
-            if (source == null) item {
-                EmptyState(Icons.Rounded.Favorite, "お気に入りのクリエイターはいません",
-                    "クリエイターページでお気に入りに追加すると、投稿がここに表示されます。") {
-                    EmptyStateAction("クリエイターを探す", discover)
-                }
-            } else {
-                item {
-                    val openTarget = LocalOpenFanboxTarget.current
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        CreatorDestination(source.creator.name, Modifier.weight(1f), onClick = {
-                            openTarget(FanboxTarget.Creator(source.creator.id))
-                        }) { Avatar(source.creator.icon) }
-                        if (tracked.size > 1) {
-                            ChoiceIcon(Icons.Rounded.People, "クリエイターを切り替え",
-                                tracked.associate { it.creator.id to it.creator.name }, source.creator.id, { chosen = it })
-                        }
-                    }
-                }
-                if (loadFeed && loaded.loading && fetched.isEmpty()) item { Loading() }
-                loaded.error?.let { item { Failure(it, refresh) } }
-                if (loaded.data != null && posts.isEmpty() && paging.page?.next == null) item {
-                    if (filter == "すべて") EmptyState(Icons.Rounded.Inbox, "表示できる投稿はまだありません")
-                    else EmptyState(Icons.Rounded.FilterList, "条件に合う投稿はありません") {
-                        EmptyStateAction("絞り込みを解除", clearFilter)
-                    }
-                }
-                if (added > 0) item { Button(onClick = { visible = incoming; incoming = null }) { Text("新着 $added 件を表示") } }
-                items(posts, key = { it.id }) { post ->
-                    PostCard(post, data.posts[post.id], data.preferences.cardStyle,
-                        open = { openPost(post.id, post.creatorId) },
-                        toggleLater = { store.toggleLater(post, data.accountId) }, modifier = Modifier.animateItem())
-                }
-                item { HomePagingFooter(paging, posts.size) }
-            }
-
-        }
-    }
-}
-
-private suspend fun fetchFavoritePage(
-    store: ClientStore,
-    cursor: FavoritePage,
-    refresh: Boolean = false,
-): HomePage<FavoritePage> = HomePage(
-    posts = store.repository.posts(cursor.available[cursor.index], refresh),
-    next = (cursor.index + 1).takeIf { it < cursor.available.size }?.let { cursor.copy(index = it) },
-)
 
 @Composable
 internal fun DiscoverScreen(

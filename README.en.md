@@ -23,17 +23,9 @@ These screenshots show sample data in dark mode.
 
 <table>
   <tr>
-    <td align="center"><img src="screen-shot/home-tab.png" width="240" alt="PipiBox – Home"><br><sub>Home</sub></td>
     <td align="center"><img src="screen-shot/search-tab.png" width="240" alt="PipiBox – Search"><br><sub>Search</sub></td>
-    <td align="center"><img src="screen-shot/creator-tab.png" width="240" alt="PipiBox – Creators"><br><sub>Creators</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="screen-shot/creator-page.png" width="240" alt="PipiBox – Creator profile"><br><sub>Creator profile</sub></td>
     <td align="center"><img src="screen-shot/post.png" width="240" alt="PipiBox – Post details"><br><sub>Post details</sub></td>
     <td align="center"><img src="screen-shot/library-tab.png" width="240" alt="PipiBox – Library"><br><sub>Library</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="screen-shot/mypage-tab.png" width="240" alt="PipiBox – My page"><br><sub>My page</sub></td>
   </tr>
 </table>
 
@@ -53,7 +45,8 @@ PipiBox connects to pixivFANBOX, the media and embedded services shown in posts,
 
 ### Home and discovery
 
-- Swipe between the latest feed, supported creators' posts, and favorite creators.
+- After signing in, swipe between the latest feed and posts from creators you support.
+- Browse supported, followed, recently viewed, and muted creators. Guests can find public posts from Home.
 - Search by creator name or ID, or open a FANBOX URL.
 
 ### Reading and in-app browser
@@ -103,7 +96,7 @@ PipiBox checks [GitHub Releases](https://github.com/inaho-tech/pixbox/releases) 
 
 If you choose **Later**, you can update from **My page → Settings → Update**. Mock mode skips update checks.
 
-For a fresh install, choose `PipiBox-X.Y.Z.apk`. The second APK in v0.3.37 is identical and uses the previous filename for older clients. Update to v0.3.37 or later before the repository rename to keep in-app updates working.
+For a fresh install, choose `PipiBox-X.Y.Z.apk`. The second APK in v0.3.37 is identical and uses the previous filename for older clients. Starting with v0.3.37, the updater uses the repository ID and accepts release URLs under either name. If an older version cannot find updates, download the APK from the link above and install it over the existing app.
 
 For a new release, advance the version name and code, create a `vX.Y.Z` GitHub release, and attach `PipiBox-X.Y.Z.apk` signed with the same key as the installed app.
 

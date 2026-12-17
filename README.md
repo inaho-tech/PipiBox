@@ -23,17 +23,9 @@
 
 <table>
   <tr>
-    <td align="center"><img src="screen-shot/home-tab.png" width="240" alt="PipiBoxのホーム"><br><sub>ホーム</sub></td>
     <td align="center"><img src="screen-shot/search-tab.png" width="240" alt="PipiBoxの探す"><br><sub>探す</sub></td>
-    <td align="center"><img src="screen-shot/creator-tab.png" width="240" alt="PipiBoxのクリエイター"><br><sub>クリエイター</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="screen-shot/creator-page.png" width="240" alt="PipiBoxのクリエイターページ"><br><sub>クリエイターページ</sub></td>
     <td align="center"><img src="screen-shot/post.png" width="240" alt="PipiBoxの投稿詳細"><br><sub>投稿詳細</sub></td>
     <td align="center"><img src="screen-shot/library-tab.png" width="240" alt="PipiBoxのライブラリ"><br><sub>ライブラリ</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="screen-shot/mypage-tab.png" width="240" alt="PipiBoxのマイページ"><br><sub>マイページ</sub></td>
   </tr>
 </table>
 
@@ -53,7 +45,8 @@
 
 ### ホームと検索
 
-- 新着・支援中・お気に入りをホームで左右に切り替え。
+- ログイン後はホームで「新着」と「支援中」を左右のスワイプで切り替え。
+- クリエイター一覧では支援中・フォロー中・最近閲覧・ミュートを切り替え。ゲストはホームから公開投稿を探せます。
 - クリエイター名やIDで検索。FANBOXのURLから投稿やプロフィールを表示。
 
 ### 閲覧とアプリ内ブラウザ
@@ -103,7 +96,7 @@ PipiBoxは起動時に[GitHub Releases](https://github.com/inaho-tech/pixbox/rel
 
 「あとで」を選んだ場合は、**マイページ → 設定 → アップデート**から更新できます。モックモードでは更新を確認しません。
 
-新規インストールには `PipiBox-X.Y.Z.apk` を選んでください。v0.3.37 に添付した旧名のAPKは、旧版からの更新用で、内容は同じです。リポジトリの改名前に v0.3.37 以降へ更新すると、改名後もアプリから更新を確認できます。
+新規インストールには `PipiBox-X.Y.Z.apk` を選んでください。v0.3.37 に添付した旧名のAPKは、旧版からの更新用で、内容は同じです。v0.3.37 以降はリポジトリIDで最新版を確認し、改名前後の配布URLに対応します。旧版で更新が見つからない場合は、上の配布リンクからAPKをダウンロードして上書きインストールしてください。
 
 配布時はバージョン名とコードを更新し、`vX.Y.Z` のリリースに、インストール済みのアプリと同じ鍵で署名した `PipiBox-X.Y.Z.apk` を添付します。
 
