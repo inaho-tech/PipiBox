@@ -287,6 +287,7 @@ private fun AccountNavigation(
                                             openLibrary = { stack.add(LibraryRoute(it)) },
                                             setTheme = { theme -> store.preferences { it.copy(theme = theme) } },
                                             settings = { stack.add(SettingsRoute) },
+                                            update = store.updates.state.collectAsStateWithLifecycle().value,
                                             openOfficial = openOfficial,
                                             licenses = { stack.add(LicensesRoute) },
                                         )

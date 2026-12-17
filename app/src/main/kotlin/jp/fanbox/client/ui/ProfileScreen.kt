@@ -39,6 +39,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mrl.pixiv.setting.components.SettingGroup
+import com.mrl.pixiv.setting.components.settingSegmentColors
+import com.mrl.pixiv.setting.components.settingSegmentShapes
+import androidx.compose.material3.SegmentedListItem
+import jp.fanbox.client.UpdateState
 import jp.fanbox.client.AccountState
 import jp.fanbox.client.AccountStatus
 import jp.fanbox.client.LocalData
@@ -55,6 +59,7 @@ internal fun ProfileScreen(
     openFollowing: () -> Unit,
     openLibrary: (String) -> Unit,
     settings: () -> Unit,
+    update: UpdateState,
     licenses: () -> Unit,
     openOfficial: (String, String) -> Unit,
     setTheme: (String) -> Unit,
@@ -80,6 +85,29 @@ internal fun ProfileScreen(
                     }
                 }
                 val menus: @Composable () -> Unit = {
+                    val updateHint = when (update) {
+                        is UpdateState.Available -> "v${update.release.version} に更新できます"
+                        is UpdateState.Downloading -> "アップデートをダウンロード中"
+                        is UpdateState.Ready -> "アップデートをインストールできます"
+                        else -> null
+                    }
+                    SettingGroup {
+                        item {
+                            SegmentedListItem(
+                                onClick = settings,
+                                modifier = Modifier.fillMaxWidth(),
+                                shapes = settingSegmentShapes(),
+                                colors = settingSegmentColors(),
+                                leadingContent = {
+                                    Icon(Icons.Rounded.Settings, null, tint = MaterialTheme.colorScheme.primary)
+                                },
+                                supportingContent = updateHint?.let { hint ->
+                                    { Text(hint, color = MaterialTheme.colorScheme.primary) }
+                                },
+                                trailingContent = { ProfileChevron() },
+                            ) { Text("設定", style = MaterialTheme.typography.titleMedium) }
+                        }
+                    }
                     SettingGroup {
                         item { SettingsAction("あとで読む", icon = Icons.Rounded.Bookmark, trailing = { ProfileChevron() }) { openLibrary("あとで読む") } }
                         item { SettingsAction("コレクション", icon = Icons.Rounded.Folder, trailing = { ProfileChevron() }) { openLibrary("コレクション") } }
@@ -87,7 +115,6 @@ internal fun ProfileScreen(
                     }
                     SettingGroup {
                         item { SettingsAction("おたより", icon = Icons.Rounded.Inbox, trailing = { ProfileChevron() }) { openOfficial("https://www.fanbox.cc/messages/newsletters", "おたより") } }
-                        item { SettingsAction("設定", icon = Icons.Rounded.Settings, trailing = { ProfileChevron() }, click = settings) }
                         item { SettingsAction("ヘルプ", icon = Icons.Rounded.Info, trailing = { ProfileChevron() }) { openOfficial("https://fanbox.pixiv.help/hc/ja", "ヘルプ") } }
                         item { SettingsAction("ライセンス", icon = Icons.Rounded.Book, trailing = { ProfileChevron() }, click = licenses) }
                     }
