@@ -1,5 +1,5 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/pixbox_ink" />
-    <foreground android:drawable="@drawable/pixbox_mark" />
-    <monochrome android:drawable="@drawable/pixbox_mark" />
+    <foreground android:drawable="@drawable/pixbox_launcher_mark" />
+    <monochrome android:drawable="@drawable/pixbox_launcher_mark" />
 </adaptive-icon>
