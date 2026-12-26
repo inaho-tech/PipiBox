@@ -3,6 +3,7 @@ package jp.fanbox.api
 import java.security.KeyPairGenerator
 import java.security.spec.ECGenParameterSpec
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Protocol
@@ -14,6 +15,79 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SessionRecoveryTest {
+    private val owner = "91000001"
+    private val html = """<head><meta name="metadata" content='{"context":{"user":{"userId":"91000001","name":"Test"}}}'></head>"""
+    private val rotation = "FANBOXSESSID=fresh; Domain=fanbox.cc; Path=/; Secure; HttpOnly"
+
+    @Test
+    fun apiRotationSurvivesATemporaryVerificationFailure() = runBlocking {
+        var checks = 0
+        var oldUsable = true
+        val requests = Interceptor { chain ->
+            val request = chain.request()
+            val fresh = request.header("Cookie") == "FANBOXSESSID=fresh"
+            when {
+                request.url.host == "api.fanbox.cc" -> {
+                    oldUsable = false
+                    request.reply(200, """{"body":{"creators":[]}}""", rotation)
+                }
+                fresh && ++checks == 1 -> throw java.io.IOException("Offline")
+                fresh || oldUsable -> request.reply(200, html, type = "text/html")
+                else -> request.reply(401, "")
+            }
+        }
+        FanboxAccountApi({ error("unexpected proof") }, fanboxHttpClient(requests)).use { api ->
+            assertEquals(owner, api.verify("initial")?.id)
+            api.searchCreators("initial", "test", 1, false)
+            assertEquals("initial", api.currentSession("initial"))
+            assertEquals("fresh", api.verifySession("initial", owner)?.session)
+            assertEquals("fresh", api.currentSession("initial"))
+            assertEquals(2, checks)
+        }
+    }
+
+    @Test
+    fun browserRotationRejectsDifferentOwnersAndStaleUpdates() = runBlocking {
+        val requests = Interceptor { chain ->
+            val request = chain.request()
+            val content = if (request.header("Cookie") == "FANBOXSESSID=other") html.replace(owner, "91000002") else html
+            request.reply(200, content, type = "text/html")
+        }
+        FanboxAccountApi({ error("unexpected proof") }, fanboxHttpClient(requests)).use { api ->
+            api.verify("initial")
+            api.refreshFromBrowser("initial", "other", owner)
+            assertEquals("initial", api.currentSession("initial"))
+            api.refreshFromBrowser("initial", "fresh", owner)
+            api.refreshFromBrowser("initial", "stale", owner)
+            assertEquals("fresh", api.currentSession("initial"))
+            api.forgetSession("fresh")
+            api.refreshFromBrowser("fresh", "stale", owner)
+            assertEquals("fresh", api.currentSession("fresh"))
+        }
+    }
+
+    @Test
+    fun concurrentApiRotationOnlyConfirmsOnce() = runBlocking {
+        val confirmations = java.util.concurrent.atomic.AtomicInteger()
+        val requests = Interceptor { chain ->
+            val request = chain.request()
+            if (request.url.host == "api.fanbox.cc") {
+                request.reply(200, """{"body":{"creators":[]}}""", rotation)
+            } else {
+                if (request.header("Cookie") == "FANBOXSESSID=fresh") confirmations.incrementAndGet()
+                request.reply(200, html, type = "text/html")
+            }
+        }
+        FanboxAccountApi({ error("unexpected proof") }, fanboxHttpClient(requests)).use { api ->
+            api.verify("initial")
+            kotlinx.coroutines.coroutineScope {
+                repeat(5) { launch { api.searchCreators("initial", "test", 1, false) } }
+            }
+            assertEquals("fresh", api.currentSession("initial"))
+            assertEquals(1, confirmations.get())
+        }
+    }
+
     @Test
     fun authenticatedCreatorSearchKeepsAdultProfilesOnlyWhenAllowed() = runBlocking {
         val query = "創作者 & 絵"

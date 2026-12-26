@@ -37,6 +37,21 @@ internal data class FanboxWriteResponse(
 }
 
 internal class FanboxSessionTransport(private val client: HttpClient, session: String) {
+    val authLock = kotlinx.coroutines.sync.Mutex()
+    @Volatile var pendingSession: String? = null
+        private set
+
+    @Synchronized
+    fun offerSession(sent: String, candidate: String?) {
+        if (sent == sessionValue && candidate != null && candidate != sent && isFanboxSessionValue(candidate)) {
+            pendingSession = candidate
+        }
+    }
+
+    @Synchronized
+    fun discardCandidate(candidate: String) {
+        if (pendingSession == candidate) pendingSession = null
+    }
     @Volatile var sessionValue = session
         private set
     @Volatile var authGeneration = 0
@@ -55,15 +70,18 @@ internal class FanboxSessionTransport(private val client: HttpClient, session: S
 
     suspend fun post(token: String, endpoint: String, body: JsonObject? = null): FanboxWriteResponse {
         val url = "https://api.fanbox.cc/$endpoint".toHttpUrl()
+        val sent = sessionValue
         val response = client.post(url.toString()) {
             header(HttpHeaders.Origin, FANBOX_SITE)
             header(HttpHeaders.Referrer, "$FANBOX_SITE/")
             header(HttpHeaders.Accept, "application/json")
-            header(HttpHeaders.Cookie, cookieHeader(url))
+            header(HttpHeaders.Cookie, cookieHeader(url, sent))
             header("X-CSRF-Token", token)
             if (body != null) setBody(TextContent(body.toString(), ContentType.Application.Json))
         }
-        acceptCookies(url.toString(), response.headers.getAll(HttpHeaders.SetCookie).orEmpty())
+        val headers = response.headers.getAll(HttpHeaders.SetCookie).orEmpty()
+        acceptCookies(url.toString(), headers)
+        offerSession(sent, rotatedFanboxSession(headers))
         val content = response.bodyAsText()
         val json = responseJson(content)
         val html = content.trimStart().startsWith("<")
@@ -75,30 +93,37 @@ internal class FanboxSessionTransport(private val client: HttpClient, session: S
         val url = address.toHttpUrl()
         require(url.isHttps && url.port == 443 && url.username.isEmpty() && url.password.isEmpty() &&
             url.host in setOf("www.fanbox.cc", "api.fanbox.cc"))
+        val sent = sessionValue
         val response = client.get(address) {
             header(HttpHeaders.Origin, FANBOX_SITE)
             header(HttpHeaders.Referrer, "$FANBOX_SITE/")
             header(HttpHeaders.Accept, accept)
             header(HttpHeaders.CacheControl, "no-store")
-            header(HttpHeaders.Cookie, if (sessionOverride == null) cookieHeader(url) else sessionCookie(sessionOverride))
+            header(HttpHeaders.Cookie, if (sessionOverride == null) cookieHeader(url, sent) else sessionCookie(sessionOverride))
         }
-        if (sessionOverride == null) acceptCookies(address, response.headers.getAll(HttpHeaders.SetCookie).orEmpty())
+        if (sessionOverride == null) {
+            val headers = response.headers.getAll(HttpHeaders.SetCookie).orEmpty()
+            acceptCookies(address, headers)
+            if (url.host == "api.fanbox.cc") offerSession(sent, rotatedFanboxSession(headers))
+        }
         return response
     }
 
+    @Synchronized
     fun acceptVerifiedSession(session: String) {
         require(isFanboxSessionValue(session))
         if (sessionValue != session) {
             sessionValue = session
+            pendingSession = null
             authGeneration++
         }
     }
 
-    private fun cookieHeader(url: HttpUrl): String = synchronized(cookies) {
+    private fun cookieHeader(url: HttpUrl, sent: String): String = synchronized(cookies) {
         val now = System.currentTimeMillis()
         cookies.values.removeAll { it.expiresAt <= now }
         buildList {
-            add(sessionCookie(sessionValue))
+            add(sessionCookie(sent))
             // Cookies stay scoped to their original host/domain and path.
             cookies.values.filter { it.matches(url) }.forEach { add("${it.name}=${it.value}") }
         }.joinToString("; ")

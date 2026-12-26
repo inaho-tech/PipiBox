@@ -2,7 +2,6 @@ package jp.fanbox.api
 
 import okhttp3.Interceptor
 import java.security.KeyPair
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObject
@@ -59,17 +58,27 @@ class FanboxAccountApi internal constructor(
         likeDiagnostic: (String) -> Unit = {},
     ) : this(deviceKey, fanboxHttpClient(mock), likeDiagnostic)
 
-    private val authLock = Mutex()
     private val sessions = object : LinkedHashMap<String, FanboxSessionTransport>(12, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, FanboxSessionTransport>?): Boolean = size > 12
     }
 
     suspend fun verify(session: String): FanboxAccount? = verifySession(session)?.account
 
-    suspend fun verifySession(session: String, expectedId: String? = null): VerifiedFanboxSession? = authLock.withLock {
+    suspend fun verifySession(session: String, expectedId: String? = null): VerifiedFanboxSession? {
         val transport = transport(session)
-        val verified = verifyMetadata(transport, expectedId) ?: return@withLock null
-        VerifiedFanboxSession(verified.account, transport.sessionValue)
+        return transport.authLock.withLock {
+            val verified = verifyMetadata(transport, expectedId) ?: return@withLock null
+            VerifiedFanboxSession(verified.account, transport.sessionValue)
+        }
+    }
+
+    suspend fun refreshFromBrowser(session: String, candidate: String, owner: String) {
+        val transport = synchronized(sessions) { sessions[session] } ?: return
+        transport.authLock.withLock {
+            if (transport.ownerId != owner || transport.sessionValue != session) return@withLock
+            transport.offerSession(session, candidate)
+            confirmRotation(transport, owner)
+        }
     }
 
     fun forgetSession(session: String) = synchronized(sessions) {
@@ -85,7 +94,39 @@ class FanboxAccountApi internal constructor(
 
     private data class VerifiedMetadata(val account: FanboxAccount, val html: String)
 
+    // Called under the account's lock. Never promote a cookie on the strength of Set-Cookie alone.
+    private suspend fun confirmRotation(transport: FanboxSessionTransport, owner: String?): VerifiedMetadata? {
+        val candidate = transport.pendingSession ?: return null
+        if (owner == null || transport.ownerId != owner) return null
+        val confirmation = transport.get("$FANBOX_SITE/", "text/html", sessionOverride = candidate)
+        if (confirmation.status.value == 401) transport.discardCandidate(candidate)
+        if (confirmation.status.value != 200) return null
+        val html = confirmation.bodyAsText()
+        val confirmed = parseAccount(html)
+        if (confirmed?.id != owner) {
+            transport.discardCandidate(candidate)
+            return null
+        }
+        val headers = confirmation.headers.getAll(HttpHeaders.SetCookie).orEmpty()
+        synchronized(sessions) {
+            if (sessions[transport.sessionValue] !== transport) return null
+            transport.acceptVerifiedSession(candidate)
+            sessions[candidate] = transport
+        }
+        transport.acceptCookies("$FANBOX_SITE/", headers)
+        transport.offerSession(candidate, rotatedFanboxSession(headers))
+        return VerifiedMetadata(confirmed, html)
+    }
+
+    private suspend fun tryRotation(transport: FanboxSessionTransport, owner: String?) = try {
+        confirmRotation(transport, owner)
+    } catch (_: java.io.IOException) {
+        // Preserve the pending cookie for the next check without failing a completed operation.
+        null
+    }
+
     private suspend fun verifyMetadata(transport: FanboxSessionTransport, expectedId: String? = null): VerifiedMetadata? {
+        confirmRotation(transport, expectedId ?: transport.ownerId)?.let { return it }
         val response = transport.get("$FANBOX_SITE/", "text/html")
         if (response.status.value == 401) return null
         if (response.status.value != 200) throw accountError(response.status.value)
@@ -93,21 +134,8 @@ class FanboxAccountApi internal constructor(
         val account = parseAccount(html) ?: return null
         if (expectedId != null && account.id != expectedId) return null
         transport.verifyOwner(account.id)
-        val candidate = rotatedFanboxSession(response.headers.getAll(HttpHeaders.SetCookie).orEmpty())
-            ?.takeUnless { it == transport.sessionValue }
-        if (candidate != null) {
-            val confirmation = transport.get("$FANBOX_SITE/", "text/html", sessionOverride = candidate)
-            if (confirmation.status.value == 200) {
-                val newHtml = confirmation.bodyAsText()
-                val confirmed = parseAccount(newHtml)
-                if (confirmed?.id == account.id) {
-                    transport.acceptVerifiedSession(candidate)
-                    transport.acceptCookies("$FANBOX_SITE/", confirmation.headers.getAll(HttpHeaders.SetCookie).orEmpty())
-                    synchronized(sessions) { sessions[candidate] = transport }
-                    return VerifiedMetadata(confirmed, newHtml)
-                }
-            }
-        }
+        transport.offerSession(transport.sessionValue, rotatedFanboxSession(response.headers.getAll(HttpHeaders.SetCookie).orEmpty()))
+        tryRotation(transport, account.id)?.let { return it }
         return VerifiedMetadata(account, html)
     }
 
@@ -229,11 +257,23 @@ class FanboxAccountApi internal constructor(
 
     private suspend fun mutate(
         session: String, owner: String, endpoint: String, body: JsonObject, alternateBody: JsonObject? = null,
-    ) = authLock.withLock {
+    ) {
+        val transport = transport(session)
+        transport.authLock.withLock {
+            try {
+                submit(transport, owner, endpoint, body, alternateBody)
+            } finally {
+                tryRotation(transport, owner)
+            }
+        }
+    }
+
+    private suspend fun submit(
+        transport: FanboxSessionTransport, owner: String, endpoint: String, body: JsonObject, alternateBody: JsonObject?,
+    ) {
         fun trace(message: String) {
             if (endpoint == "post.likePost") likeDiagnostic(message)
         }
-        val transport = transport(session)
         val metadata = verifyMetadata(transport, owner) ?: throw accountError(401)
         val token = verifiedCsrfToken(metadata.html, owner)
         var payload = body
@@ -291,9 +331,12 @@ class FanboxAccountApi internal constructor(
 
         val generation = transport.authGeneration
         val initial = fetch()
-        if (initial.first == 200) return initial.second
+        if (initial.first == 200) {
+            if (transport.pendingSession != null) transport.authLock.withLock { tryRotation(transport, transport.ownerId) }
+            return initial.second
+        }
         if (initial.first !in listOf(401, 403)) throw accountError(initial.first)
-        return authLock.withLock {
+        return transport.authLock.withLock {
             var response = if (transport.authGeneration != generation) fetch() else initial
             if (response.first in listOf(401, 403)) {
                 val verified = verifyMetadata(transport, transport.ownerId) ?: throw accountError(401)
@@ -305,6 +348,7 @@ class FanboxAccountApi internal constructor(
                     response = fetch()
                 }
             }
+            tryRotation(transport, transport.ownerId)
             if (response.first != 200) throw accountError(response.first)
             response.second
         }

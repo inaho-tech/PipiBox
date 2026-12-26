@@ -45,7 +45,10 @@ private const val BrowserCookieOrigin = "https://www.fanbox.cc/"
 private const val BrowserCookieScope = "Domain=fanbox.cc; Path=/; Secure; HttpOnly; SameSite=Lax"
 
 @Composable
-internal fun FanboxBrowser(title: String, url: String, owner: String?, session: String?, back: () -> Unit) {
+internal fun FanboxBrowser(
+    title: String, url: String, owner: String?, session: String?,
+    onSessionChanged: (String, String, String) -> Unit, back: () -> Unit,
+) {
     val context = LocalContext.current
     var view by remember { mutableStateOf<FanboxWebView?>(null) }
     var attempt by remember { mutableIntStateOf(0) }
@@ -76,7 +79,7 @@ internal fun FanboxBrowser(title: String, url: String, owner: String?, session: 
                 AndroidView(
                     modifier = Modifier.weight(1f).fillMaxSize(),
                     factory = { ctx ->
-                        FanboxWebView(ctx, url, owner, session, { loading = it }, { address = it; error = null },
+                        FanboxWebView(ctx, url, owner, session, onSessionChanged, { loading = it }, { address = it; error = null },
                             { error = it }, { external -> context.openWeb(external) }, onRendererGone = { ended ->
                                 if (view === ended) {
                                     view = null
@@ -101,8 +104,9 @@ internal fun FanboxBrowser(title: String, url: String, owner: String?, session: 
 private class FanboxWebView(
     context: android.content.Context,
     initialUrl: String,
-    owner: String?,
-    session: String?,
+    private val owner: String?,
+    private val session: String?,
+    private val onSessionChanged: (String, String, String) -> Unit,
     progress: (Int) -> Unit,
     address: (String) -> Unit,
     error: (String) -> Unit,
@@ -114,6 +118,7 @@ private class FanboxWebView(
     private var rendererGone = false
     private var pendingUrl: String? = null
     private var usesFanboxCookie = false
+    private var sessionInstalled = false
 
     init {
         cookies = if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
@@ -171,7 +176,8 @@ private class FanboxWebView(
             pendingUrl = initialUrl
             val cookie = session?.takeIf(::isFanboxSessionValue)?.let { "FANBOXSESSID=$it; $BrowserCookieScope" }
                 ?: "FANBOXSESSID=; Max-Age=0; $BrowserCookieScope"
-            cookies.setCookie(BrowserCookieOrigin, cookie) {
+            cookies.setCookie(BrowserCookieOrigin, cookie) { success ->
+                sessionInstalled = success
                 if (!closed && !rendererGone) pendingUrl?.let(::loadUrl)
                 pendingUrl = null
             }
@@ -188,6 +194,13 @@ private class FanboxWebView(
             stopLoading()
             webChromeClient = null
             webViewClient = WebViewClient()
+        }
+        if (sessionInstalled && owner != null && session != null) {
+            val updated = runCatching {
+                cookies.getCookie(BrowserCookieOrigin).orEmpty().split(';').map { it.trim() }
+                    .singleOrNull { it.startsWith("FANBOXSESSID=") }?.substringAfter('=')?.takeIf(::isFanboxSessionValue)
+            }.getOrNull()
+            if (updated != null && updated != session) onSessionChanged(owner, session, updated)
         }
         if (usesFanboxCookie) cookies.setCookie(BrowserCookieOrigin, "FANBOXSESSID=; Max-Age=0; $BrowserCookieScope")
         (parent as? ViewGroup)?.removeView(this)

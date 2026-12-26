@@ -7,6 +7,9 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -42,6 +45,16 @@ class MainActivity : ComponentActivity() {
             store.local.map { it.preferences.focusMode }.distinctUntilChanged().collect(window::applyFocusMode)
         }
         if (savedInstanceState == null) receive(intent)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    delay(15 * 60_000L)
+                    if (!store.mockMode && !store.appLock.locked.value &&
+                        store.accounts.ui.value.status in setOf(AccountStatus.SignedIn, AccountStatus.Unverified)
+                    ) store.accounts.recheck()
+                }
+            }
+        }
         setContent { ClientApp(store, pendingTarget) { pendingTarget = null } }
     }
 

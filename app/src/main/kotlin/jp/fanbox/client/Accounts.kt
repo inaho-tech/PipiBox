@@ -76,6 +76,7 @@ internal class Accounts(
     private val followChanges = MutableStateFlow(0)
     val followRevision = followChanges.asStateFlow()
     private var accounts = StoredAccounts()
+    private val storageLock = Mutex()
     private var lastCheck = -300_000L
     private var supportingIcons = emptyMap<String, FanboxImage>()
 
@@ -100,8 +101,9 @@ internal class Accounts(
         if (state.value.busy || accounts.activeId == null || !isOnline() ||
             (!force && SystemClock.elapsedRealtime() - lastCheck < 300_000L)
         ) return
-        publish(AccountStatus.Checking, busy = true)
-        scope.launch { checkActive() }
+        val silent = !force && state.value.status == AccountStatus.SignedIn
+        if (!silent) publish(AccountStatus.Checking, busy = true)
+        scope.launch { checkActive(silent) }
     }
 
     fun select(id: String?) {
@@ -259,7 +261,7 @@ internal class Accounts(
     suspend fun storedAccountAvatar(id: String): ByteArray? = imageRequests.withPermit {
         val entry = accounts.entries.firstOrNull { it.profile.id == id } ?: return@withPermit null
         val session = entry.session ?: return@withPermit null
-        val avatarUrl = entry.profile.icon ?: api.verify(session)?.takeIf { it.id == id }?.icon
+        val avatarUrl = entry.profile.icon ?: api.verifySession(session, id)?.account?.icon.also { saveRotation(session) }
         val avatar = avatarUrl?.let { jp.fanbox.api.fanboxImage(it, adult = false) } ?: return@withPermit null
         if (entry !in accounts.entries) return@withPermit null
         val bytes = api.image(session, avatar)
@@ -273,6 +275,19 @@ internal class Accounts(
 
     fun officialBrowserSession(id: String?): String? =
         active()?.takeIf { it.profile.id == id && state.value.status == AccountStatus.SignedIn }?.session?.let(api::currentSession)
+
+    fun browserSessionChanged(id: String, original: String, candidate: String) {
+        if (isMock || original == candidate || officialBrowserSession(id) != original) return
+        scope.launch {
+            try {
+                api.refreshFromBrowser(original, candidate, id)
+            } catch (_: java.io.IOException) {
+                // The pending rotation can be confirmed on the next online check.
+            } finally {
+                saveRotation(original)
+            }
+        }
+    }
 
     suspend fun like(id: String, postId: String): Int? =
         withActiveSession(id) { session, profile ->
@@ -313,23 +328,33 @@ internal class Accounts(
         val entry = active()?.takeIf { it.profile.id == id && state.value.status == AccountStatus.SignedIn }
         val session = entry?.session ?: if (!isOnline()) throw java.io.IOException("Offline")
             else throw FanboxProblem("ログイン状態を確認できません。マイページから確認してください。")
-        val result = request(session, entry.profile)
+        val result = try {
+            request(session, entry.profile)
+        } finally {
+            saveRotation(session)
+        }
         val current = active()
         if (current?.profile?.id != id || state.value.status != AccountStatus.SignedIn ||
             current.profile.showAdultContent != entry.profile.showAdultContent
         ) throw CancellationException("FANBOX account changed")
-        val refreshed = api.currentSession(session)
-        if (refreshed != session && current.session == session) {
-            runAction {
-                val next = current.copy(session = refreshed)
-                commit(accounts.copy(entries = accounts.entries.map { if (it === current) next else it }))
-                publish(AccountStatus.SignedIn)
-            }
-        }
         return result
     }
 
-    private suspend fun checkActive() {
+    private fun saveRotation(session: String) {
+        if (api.currentSession(session) == session) return
+        // A screen's request may be cancelled just after verification. Save in the account scope.
+        scope.launch {
+            try {
+                storageLock.withLock { persist(accounts) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                state.value = state.value.copy(error = "更新されたログイン情報を保存できませんでした。")
+            }
+        }
+    }
+
+    private suspend fun checkActive(silent: Boolean = false) {
         val entry = active()
         if (entry == null) {
             publish(AccountStatus.Guest)
@@ -345,9 +370,10 @@ internal class Accounts(
             return
         }
         lastCheck = SystemClock.elapsedRealtime()
-        publish(AccountStatus.Checking, busy = true)
+        if (!silent) publish(AccountStatus.Checking, busy = true)
         try {
             val verified = api.verifySession(session, expectedId = entry.profile.id)
+            if (silent && (state.value.busy || active() !== entry)) return
             if (verified == null) {
                 publish(AccountStatus.Expired)
             } else {
@@ -362,7 +388,10 @@ internal class Accounts(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (e: Exception) {
-            publish(AccountStatus.Unverified, error = e.connectionMessage(isOnline()))
+            if (!silent) publish(AccountStatus.Unverified, error = e.connectionMessage(isOnline()))
+            else lastCheck = -300_000L
+        } finally {
+            saveRotation(session)
         }
     }
 
@@ -381,7 +410,14 @@ internal class Accounts(
         }
     }
 
-    private suspend fun commit(next: StoredAccounts) {
+    private suspend fun commit(next: StoredAccounts) = storageLock.withLock { persist(next) }
+
+    private suspend fun persist(requested: StoredAccounts) {
+        val next = requested.copy(entries = requested.entries.map { entry ->
+            val latest = entry.session?.let(api::currentSession)
+            if (latest == entry.session) entry else entry.copy(session = latest)
+        })
+        if (next == accounts) return
         val changed = next.activeId != accounts.activeId
         val nextProfile = next.entries.firstOrNull { it.profile.id == next.activeId }?.profile
         if (changed || nextProfile?.showAdultContent != active()?.profile?.showAdultContent) {

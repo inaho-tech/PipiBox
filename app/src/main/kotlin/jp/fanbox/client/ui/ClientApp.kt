@@ -305,7 +305,8 @@ private fun AccountNavigation(
                                 entry<LoginRoute> { LoginScreen(store.accounts, back) }
                                 entry<OfficialPageRoute> {
                                     if (store.mockMode) MockOfficialScreen(store, it.title, it.url, back)
-                                    else FanboxBrowser(it.title, it.url, data.accountId, store.accounts.officialBrowserSession(data.accountId), back)
+                                    else FanboxBrowser(it.title, it.url, data.accountId, store.accounts.officialBrowserSession(data.accountId),
+                                        store.accounts::browserSessionChanged, back)
                                 }
                                 entry<AccountsRoute> { AccountsScreen(account, store, { stack.add(LoginRoute) }, back) }
                                 entry<AccountFeedRoute> { AccountFeedScreen(account, store, data, openPost, openSupport, login, openDiscover, back) }
