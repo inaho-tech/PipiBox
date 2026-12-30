@@ -61,6 +61,7 @@ internal fun ProfileScreen(
     settings: () -> Unit,
     update: UpdateState,
     licenses: () -> Unit,
+    about: () -> Unit,
     openOfficial: (String, String) -> Unit,
     setTheme: (String) -> Unit,
 ) {
@@ -117,6 +118,10 @@ internal fun ProfileScreen(
                         item { SettingsAction("おたより", icon = Icons.Rounded.Inbox, trailing = { ProfileChevron() }) { openOfficial("https://www.fanbox.cc/messages/newsletters", "おたより") } }
                         item { SettingsAction("ヘルプ", icon = Icons.Rounded.Info, trailing = { ProfileChevron() }) { openOfficial("https://fanbox.pixiv.help/hc/ja", "ヘルプ") } }
                         item { SettingsAction("ライセンス", icon = Icons.Rounded.Book, trailing = { ProfileChevron() }, click = licenses) }
+                        item {
+                            SettingsAction("PipiBoxについて", leading = { PipiBoxIcon(Modifier.size(24.dp)) },
+                                trailing = { ProfileChevron() }, click = about)
+                        }
                     }
                 }
                 if (wide) {

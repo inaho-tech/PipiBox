@@ -7,8 +7,8 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.CompositionLocalProvider
 import jp.fanbox.client.AccountStatus
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -90,6 +90,7 @@ internal enum class MainPage(val label: String, val icon: ImageVector) {
 @Serializable private data object FollowingCreatorsRoute : NavKey
 @Serializable private data class LibraryRoute(val tab: String) : NavKey
 @Serializable private data object LicensesRoute : NavKey
+@Serializable private data object AboutRoute : NavKey
 @Serializable private data class ImageRoute(val images: List<String>, val initial: Int) : NavKey
 
 internal val LocalOnline = staticCompositionLocalOf { true }
@@ -102,10 +103,12 @@ internal fun ClientApp(store: ClientStore, pendingTarget: FanboxTarget?, onConsu
     val online = store.mockMode || connected
     val holder = rememberSaveableStateHolder()
     var starting by rememberSaveable { mutableStateOf(true) }
+    val splash = remember { MutableTransitionState(starting) }
     LaunchedEffect(Unit) {
         if (starting) {
-            kotlinx.coroutines.delay(850)
+            kotlinx.coroutines.delay(510)
             starting = false
+            splash.targetState = false
         }
     }
     LaunchedEffect(online) {
@@ -115,14 +118,27 @@ internal fun ClientApp(store: ClientStore, pendingTarget: FanboxTarget?, onConsu
         }
     }
     CompositionLocalProvider(LocalOnline provides online, LocalMockMode provides store.mockMode) {
-        if (starting) ClientTheme(preferences.preferences) { BrandSplash() }
-        else if (locked) ClientTheme(preferences.preferences) { LockScreen(store.appLock) }
-        else holder.SaveableStateProvider("client-content") { UnlockedClientApp(store, pendingTarget, onConsumed) }
+        Box(Modifier.fillMaxSize()) {
+            // Mount the destination before fading the splash so no blank frame is exposed.
+            if (!starting) {
+                if (locked) ClientTheme(preferences.preferences) { LockScreen(store.appLock) }
+                else holder.SaveableStateProvider("client-content") {
+                    UnlockedClientApp(store, pendingTarget, onConsumed, showUpdates = !splash.currentState)
+                }
+            }
+            AnimatedVisibility(
+                visibleState = splash,
+                enter = EnterTransition.None,
+                exit = fadeOut(tween(durationMillis = 270, delayMillis = 70)),
+            ) {
+                ClientTheme(preferences.preferences) { BrandSplash() }
+            }
+        }
     }
 }
 
 @Composable
-private fun UnlockedClientApp(store: ClientStore, pendingTarget: FanboxTarget?, onConsumed: () -> Unit) {
+private fun UnlockedClientApp(store: ClientStore, pendingTarget: FanboxTarget?, onConsumed: () -> Unit, showUpdates: Boolean) {
     val local by store.local.collectAsStateWithLifecycle()
     val verified by store.accounts.ui.collectAsStateWithLifecycle()
     val maySeeAdult = local.preferences.adultContent && verified.status == AccountStatus.SignedIn &&
@@ -162,6 +178,7 @@ private fun UnlockedClientApp(store: ClientStore, pendingTarget: FanboxTarget?, 
         }
         return
     }
+    if (showUpdates) ClientTheme(data.preferences) { StartupUpdatePrompt(store.updates) }
     key(data.accountId) {
         AccountNavigation(store, data, account, page, { page = it }, pendingTarget, onConsumed)
     }
@@ -205,7 +222,6 @@ private fun AccountNavigation(
     }
     val root = selectedStack.size == 1
     ClientTheme(data.preferences) {
-        StartupUpdatePrompt(store.updates)
         val glass = root && data.preferences.glass && Build.VERSION.SDK_INT >= 33
         val backdrop = if (glass) rememberLayerBackdrop() else null
         Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
@@ -298,6 +314,7 @@ private fun AccountNavigation(
                                             update = store.updates.state.collectAsStateWithLifecycle().value,
                                             openOfficial = openOfficial,
                                             licenses = { stack.add(LicensesRoute) },
+                                            about = { stack.add(AboutRoute) },
                                         )
                                     }
                                 }
@@ -310,6 +327,13 @@ private fun AccountNavigation(
                                 entry<ImageRoute> { ImageViewer(it.images, it.initial, back) }
                                 entry<SettingsRoute> { SettingsScreen(store, data, back) }
                                 entry<LicensesRoute> { LicensesScreen(back) }
+                                entry<AboutRoute> {
+                                    Screen("PipiBoxについて", back) { modifier ->
+                                        ScreenList(modifier, scrollbar = data.preferences.scrollbar) {
+                                            item { AboutPanel(store.updates.installedVersion) }
+                                        }
+                                    }
+                                }
                                 entry<LoginRoute> { LoginScreen(store.accounts, back) }
                                 entry<OfficialPageRoute> {
                                     if (store.mockMode) MockOfficialScreen(store, it.title, it.url, back)

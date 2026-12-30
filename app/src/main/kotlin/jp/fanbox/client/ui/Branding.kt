@@ -1,5 +1,10 @@
 package jp.fanbox.client.ui
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -39,14 +45,20 @@ private fun DeveloperLogo(modifier: Modifier) {
 }
 
 @Composable
-internal fun BrandSplash() {
+internal fun AnimatedVisibilityScope.BrandSplash() {
+    val lift = with(LocalDensity.current) { 10.dp.roundToPx() }
     Surface(Modifier.fillMaxSize()) {
         Column(
             Modifier.safeDrawingPadding().padding(horizontal = 16.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                Modifier.weight(1f).verticalScroll(rememberScrollState())
+                    .animateEnterExit(
+                        exit = scaleOut(tween(320), targetScale = 0.94f) +
+                            slideOutVertically(tween(320)) { -lift } +
+                            fadeOut(tween(240)),
+                    ),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
             ) {
@@ -54,7 +66,11 @@ internal fun BrandSplash() {
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold)
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.animateEnterExit(exit = fadeOut(tween(160))),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 DeveloperLogo(Modifier.size(28.dp))
                 Text(stringResource(R.string.developer_name), style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
