@@ -106,7 +106,7 @@ internal fun ClientApp(store: ClientStore, pendingTarget: FanboxTarget?, onConsu
     val splash = remember { MutableTransitionState(starting) }
     LaunchedEffect(Unit) {
         if (starting) {
-            kotlinx.coroutines.delay(510)
+            kotlinx.coroutines.delay(860)
             starting = false
             splash.targetState = false
         }
