@@ -1,6 +1,7 @@
 package jp.fanbox.client.ui
 
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Info
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
@@ -52,7 +53,8 @@ import jp.fanbox.client.LocalData
 import kotlinx.coroutines.launch
 
 private enum class SettingsPage(val label: String) {
-    Root("設定"), Privacy("プライバシー"), Display("外観"), Reading("読書と履歴"), Storage("データ"), Updates("アップデート"), Developer("開発者向け")
+    Root("設定"), Privacy("プライバシー"), Display("外観"), Reading("読書と履歴"), Storage("データ"),
+    Updates("アップデート"), Developer("開発者向け"), About("PipiBoxについて")
 }
 
 @Composable
@@ -83,6 +85,7 @@ internal fun SettingsScreen(store: ClientStore, data: LocalData, back: () -> Uni
                             item { SettingsCategory("アップデート", update.settingsSummary(store.updates.installedVersion),
                                 Icons.Rounded.Download) { page = SettingsPage.Updates } }
                             item { SettingsCategory("開発者向け", "モックデータと動作検証", Icons.Rounded.Settings) { page = SettingsPage.Developer } }
+                            item { SettingsCategory(SettingsPage.About.label, "リポジトリ・開発者情報", Icons.Rounded.Info) { page = SettingsPage.About } }
                         }
                     }
                     SettingsPage.Privacy -> {
@@ -192,6 +195,7 @@ internal fun SettingsScreen(store: ClientStore, data: LocalData, back: () -> Uni
                         }
                     }
                     SettingsPage.Updates -> item { UpdatePanel(store.updates, update) }
+                    SettingsPage.About -> item { AboutPanel(store.updates.installedVersion) }
                     SettingsPage.Storage -> item {
                         SettingGroup(title = "キャッシュ") {
                             item { SettingsAction(if (cacheCleared) "消去しました" else "APIキャッシュを消去", icon = Icons.Rounded.Delete) {

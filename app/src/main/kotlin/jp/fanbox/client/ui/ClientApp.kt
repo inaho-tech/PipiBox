@@ -101,6 +101,13 @@ internal fun ClientApp(store: ClientStore, pendingTarget: FanboxTarget?, onConsu
     val connected by store.connection.online.collectAsStateWithLifecycle()
     val online = store.mockMode || connected
     val holder = rememberSaveableStateHolder()
+    var starting by rememberSaveable { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        if (starting) {
+            kotlinx.coroutines.delay(850)
+            starting = false
+        }
+    }
     LaunchedEffect(online) {
         if (online) {
             store.accounts.recheck(force = true)
@@ -108,7 +115,8 @@ internal fun ClientApp(store: ClientStore, pendingTarget: FanboxTarget?, onConsu
         }
     }
     CompositionLocalProvider(LocalOnline provides online, LocalMockMode provides store.mockMode) {
-        if (locked) ClientTheme(preferences.preferences) { LockScreen(store.appLock) }
+        if (starting) ClientTheme(preferences.preferences) { BrandSplash() }
+        else if (locked) ClientTheme(preferences.preferences) { LockScreen(store.appLock) }
         else holder.SaveableStateProvider("client-content") { UnlockedClientApp(store, pendingTarget, onConsumed) }
     }
 }
